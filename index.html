@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+
+<html lang="ko"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>가족 여행 플래너 · 추천 엔진 개선 v21</title><style>
+:root{font-family:system-ui,'Noto Sans KR',sans-serif;color:#173247;background:#f1f6f9}*{box-sizing:border-box}body{margin:0}header{background:linear-gradient(130deg,#103a5c,#177c91);color:white;padding:24px 17px}header h1{margin:4px 0 8px;font-size:25px}header p{font-size:13px;opacity:.9;margin:0}.wrap{max-width:760px;margin:auto;padding:14px 13px 60px}.nav{display:flex;gap:7px;position:sticky;top:0;background:#f1f6f9;padding:9px 0;z-index:4}.nav button{flex:1}.btn,button{border:0;border-radius:11px;background:#176a85;color:white;padding:11px 13px;font-weight:700;cursor:pointer}.nav button{background:#dbe9f0;color:#24475b}.nav button.on{background:#176a85;color:white}.card{background:white;border-radius:16px;padding:17px;margin:12px 0;box-shadow:0 2px 12px #17456312}h2{font-size:19px;margin:0 0 10px}h3{font-size:15px;margin:12px 0 8px}.hint{font-size:12px;color:#647a87;line-height:1.6}label{display:block;font-size:12px;color:#496779;font-weight:700;margin:12px 0 4px}input,select,textarea{width:100%;border:1px solid #cbdce5;border-radius:9px;padding:11px;background:white;color:#163449;font:inherit;font-size:14px}textarea{min-height:62px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}.wide{grid-column:1/-1}.outline{background:#e7f2f6;color:#15516b}.small{font-size:12px;padding:8px}.line{border-bottom:1px solid #e8eff3;padding:11px 0}.row{display:flex;align-items:center;justify-content:space-between;gap:8px}.pill{font-size:11px;background:#e7f2f5;border-radius:8px;padding:4px 7px;color:#1c657b}.muted{color:#657c88;font-size:12px}.hidden{display:none!important}.place{border:1px solid #e1edf1;border-radius:12px;padding:12px;margin:8px 0}.place b{font-size:14px}.place p{font-size:12px;color:#5d7582;margin:6px 0}.place a{font-size:12px;color:#116b87}.check{width:20px;height:20px;accent-color:#157d94}.tag{font-size:11px;background:#e9f5ee;padding:3px 7px;border-radius:8px}.day{border-left:3px solid #5b9eb1;margin:10px 0;padding:8px 0 8px 12px}.error{color:#9c5b0d;background:#fff4df;padding:10px;border-radius:8px;font-size:12px}.frame{width:100%;height:82vh;border:0;border-radius:12px;background:white}a{color:#08718c}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}@media(max-width:370px){.grid{grid-template-columns:1fr}}
+.notice{background:#eaf7f4;border-left:4px solid #1c8b80;padding:12px;border-radius:9px;font-size:13px;line-height:1.6;margin:10px 0}.mealbox{margin:12px 0;padding:12px;background:#f7fbfd;border:1px solid #d9e7ef;border-radius:13px}.mealhead{font-weight:800;margin-bottom:10px}.cuisines{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.cuisines button{flex:1;min-width:52px}.place{border-bottom:1px solid #e4edf2;padding:12px 0}.place:last-child{border-bottom:0}
+.v25day{padding:16px 10px!important}.v25timeline{padding:5px 0}
+.v25event{display:grid;grid-template-columns:48px 14px minmax(0,1fr);gap:7px;position:relative;padding-bottom:23px}
+.v25event:before{content:'';position:absolute;left:60px;top:16px;bottom:-4px;width:2px;background:#c7dce2}
+.v25event:last-child:before{display:none}.v25time{font-size:12px;color:#456f80;padding-top:2px}
+.v25dot{width:11px;height:11px;background:#2696a4;border-radius:50%;z-index:1;margin-top:4px}
+.v25content{min-width:0;font-size:15px}.v25muted{color:#6b7c86;font-size:12px;margin:5px 0}
+.v25meal{margin-top:11px;border:1px solid #d9e5e9;background:#fafcfd;border-radius:16px;padding:12px}
+.v25meal-title{font-weight:750;margin-bottom:10px}.v25filters{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.v25filters label{font-size:12px;color:#547080}.v25filters select{width:100%;margin-top:5px;padding:8px;border-radius:9px;border:1px solid #d2dfe3;background:white}
+.v25meal .cuisines{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:11px 0}
+.v25meal .cuisines button{padding:9px 1px;font-size:12px}
+.v25route,.v25status{font-size:12px;color:#587281;margin:8px 0}
+.v25venue{border-top:1px solid #dce6e9;padding:11px 0}
+.v25venue-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:7px}
+.v25venue-actions a{font-size:12px}
+.v25small{margin-top:7px}
+
+#itinerary{max-width:760px;margin:auto}
+.v30top{background:linear-gradient(130deg,#103a5c,#177c91);color:white;border-radius:16px;padding:19px;margin:0 0 8px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.v30top h2{margin:5px 0;font-size:23px}.v30top p{font-size:12px;color:#e0eef5;margin:5px 0}
+.v30eyebrow{font-size:10px;letter-spacing:1.5px;opacity:.8}
+.v30top button{flex-shrink:0;color:#103a5c;background:white;border:0}
+.v30days{position:sticky;top:0;z-index:5;display:flex;gap:7px;padding:9px 0;background:#f3f7fa}
+.v30days button{flex:1;background:#dce8ef;border:0;border-radius:11px;padding:13px 5px;font-weight:700;color:#28445a}
+.v30days button.active{background:#135c79;color:white}
+#itinerary .card{margin-top:4px}#itinerary .v25day{border:0;box-shadow:none}
+@media(max-width:450px){.v30top{align-items:flex-start;flex-direction:column}.v30top button{align-self:flex-end}}
+#itinerary .tabs{position:sticky;top:0;z-index:3;display:flex;gap:6px;padding:10px 0;background:#f3f7fa}
+#itinerary .tabs button{flex:1;border:0;border-radius:12px;padding:13px 3px;background:#dce8ef;color:#28445a;font-weight:700}
+#itinerary .tabs button.active{background:#135c79;color:white}
+#itinerary .card{background:white;border-radius:17px;padding:17px;margin:12px 0;box-shadow:0 2px 12px #1b496015}
+#itinerary .heading{font-size:19px;font-weight:800;margin:0 0 8px}
+#itinerary .sub{color:#587082;font-size:13px}
+#itinerary .timeline{border-left:2px solid #b9d7e4;margin:17px 0 0 45px}
+#itinerary .event{position:relative;padding:0 0 20px 18px}
+#itinerary .event:before{content:"";position:absolute;left:-7px;top:4px;width:12px;height:12px;background:#2c8da4;border:2px solid white;border-radius:50%}
+#itinerary .time{position:absolute;left:-65px;top:1px;font-size:12px;font-weight:800;color:#2c6882;width:58px}
+#itinerary .event strong{font-size:15px}
+#itinerary .event p{margin:5px 0;color:#536b7c;font-size:13px;line-height:1.55}
+#itinerary .tag{display:inline-block;background:#e7f4f4;color:#136778;border-radius:6px;padding:3px 6px;font-size:11px;margin-left:5px}
+#itinerary .actions a{font-size:12px;text-decoration:none;color:#086b86;background:#e9f5f9;padding:7px 10px;border-radius:8px;font-weight:700}
+#itinerary .mealbox{margin:10px 0 15px;border:1px solid #d5e5ed;border-radius:14px;padding:12px;background:#f8fbfd}
+#itinerary .mealhead{font-weight:800;font-size:14px}
+#itinerary .mealdesc{font-size:12px;color:#5c7384;margin:4px 0 10px}
+#itinerary .cuisines{display:flex;gap:5px}
+#itinerary .cuisines button{flex:1;border:1px solid #d5e5ed;background:#fff;border-radius:9px;padding:9px 0;font-weight:700;color:#456}
+#itinerary .cuisines button.active{background:#17677f;color:white}
+#itinerary .venue{padding:11px 2px;border-bottom:1px solid #e4eef3}
+#itinerary .venue:last-child{border:0}
+#itinerary .venue strong{font-size:14px}
+#itinerary .venue small{display:block;color:#60798b;line-height:1.5;margin:4px 0}
+#itinerary .venue a{display:inline-block;margin-right:7px;color:#0c6482;font-weight:700;font-size:12px;text-decoration:none}
+#itinerary .pick{background:#e6f2f7;border:0;color:#12566e;padding:7px 10px;border-radius:8px;font-weight:700}
+#itinerary .chosen{background:#d7f1e5;color:#175d42}
+#itinerary .empty{font-size:13px;line-height:1.6;color:#617487;padding:14px 2px}
+#itinerary .note{font-size:12px;color:#6a7f8e;line-height:1.6}
+#itinerary .selected{margin:8px 0;color:#17677f;font-size:12px;font-weight:700}
+
+body.itinerary-mode>header{display:none!important}
+body.itinerary-mode main.wrap{max-width:710px!important;padding:0 14px 65px!important}
+body.itinerary-mode .nav{display:none!important}
+#itinerary{max-width:680px!important}
+#itinerary .v30top{margin:0 -14px 6px;border-radius:0;background:linear-gradient(130deg,#103a5c,#177c91);padding:23px 20px;color:white}
+#itinerary .v30top h2{font-size:26px}
+#itinerary .v30days{gap:6px;padding:10px 0;background:#f3f7fa}
+#itinerary .v30days button{border-radius:12px;padding:13px 3px;background:#dce8ef;color:#28445a}
+#itinerary .v30days button.active{background:#135c79;color:white}
+#itinerary .v7card{background:white;border-radius:17px;padding:17px!important;margin:12px 0;box-shadow:0 2px 12px #1b496015}
+#itinerary .v7card .timeline{border-left:2px solid #b9d7e4;margin:17px 0 0 45px;padding:0}
+#itinerary .v7card .event{position:relative;padding:0 0 20px 18px;display:block;min-height:36px}
+#itinerary .v7card .event:before{content:'';position:absolute;left:-7px;top:4px;width:12px;height:12px;background:#2c8da4;border:2px solid white;border-radius:50%}
+#itinerary .v7card .time{position:absolute;left:-65px;top:1px;font-size:12px;font-weight:800;color:#2c6882;width:58px}
+#itinerary .v7card .event strong{font-size:15px}
+#itinerary .v7card .event p{margin:5px 0;color:#536b7c;font-size:13px;line-height:1.55}
+#itinerary .v7card .heading{font-size:19px;font-weight:800;margin:0 0 8px}
+#itinerary .v7card .sub{color:#587082;font-size:13px}
+#itinerary .v7card .mealbox{margin:10px 0 15px;border:1px solid #d5e5ed;border-radius:14px;padding:12px;background:#f8fbfd}
+#itinerary .v7card .v25filters{margin:8px 0}
+#itinerary .v7card .v25meal{border:0;background:transparent;padding:0;margin:10px 0}
+#itinerary .v7card .v25meal .cuisines button{border:1px solid #d5e5ed;background:#fff;color:#456;border-radius:9px}
+#itinerary .v7card .v25meal .cuisines button:not(.outline){background:#17677f;color:white}
+#itinerary .v7card .v25venue{border-bottom:1px solid #e4eef3}
+#itinerary .v7card .v25small{margin-top:7px;opacity:.8}
+#itinerary .v7card .v25small button{font-size:11px;padding:5px 8px}
+#itinerary .v7card .v25venue-actions a{background:#e9f5f9;padding:7px 10px;border-radius:8px;text-decoration:none;font-weight:700}
+#itinerary .v7card .v25venue-actions button{background:#e6f2f7;color:#12566e}
+#itinerary .v7card .v25venue-actions button:not(.outline){background:#17677f;color:white}
+#itinerary .v7bottom{margin-top:12px}
+
+#itinerary .schedule-title-row{display:flex;align-items:flex-start;justify-content:space-between;gap:6px}
+#itinerary .schedule-title-row strong{flex:1;min-width:0}
+#itinerary .schedule-icons{display:flex;align-items:center;gap:3px;flex-shrink:0}
+#itinerary .schedule-icons button{background:#eaf4f8;color:#24667e;border:0;border-radius:7px;min-width:25px;height:27px;padding:2px 5px;font-size:14px;font-weight:700}
+.schedule-modal{position:fixed;inset:0;background:#142d3a99;z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px}
+.schedule-dialog{width:min(100%,460px);max-height:88vh;overflow:auto;background:white;color:#193d53;border-radius:17px;padding:19px;box-shadow:0 10px 35px #0003}
+.schedule-dialog-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.schedule-place-name{font-size:17px;font-weight:750;margin:10px 0 17px}
+.schedule-dialog label:not(.schedule-choice){display:block;font-size:13px;font-weight:700;margin:12px 0}
+.schedule-dialog label select,.schedule-dialog label input[type=time]{display:block;width:100%;padding:11px;margin-top:5px;border:1px solid #c7dce4;border-radius:10px;background:white;color:#193d53}
+.schedule-choices{max-height:35vh;overflow:auto;border:1px solid #dce8ef;border-radius:11px}
+.schedule-choice{display:flex;gap:10px;align-items:center;padding:12px;border-bottom:1px solid #edf2f5;font-size:14px}
+.schedule-choice input{width:18px;height:18px}.schedule-choice small{color:#77909d}
+.schedule-hint{font-size:13px;color:#597487}.schedule-save{width:100%;margin-top:12px;background:#17677f;color:white;padding:13px;border-radius:10px;border:0;font-weight:700}
+
+.hotel-picker{margin:16px 0;padding:15px;border:1px solid #d8e7eb;border-radius:15px;background:#fbfdfd}
+.hotel-picker h3{margin:0 0 12px}.hotel-picker .line{margin:8px 0}.hotel-picker .muted{overflow-wrap:anywhere}
+</style><style>
+header{padding:16px!important}header h1{font-size:21px!important}header p{display:none}
+.wrap{max-width:680px!important;padding:10px 10px 55px!important}
+.card{padding:15px!important;margin-bottom:11px!important;border-radius:16px!important}
+.card h2{font-size:18px!important;margin:0 0 12px!important}
+.hint{font-size:12px}
+.nav{gap:5px!important}.nav button{padding:10px 5px!important;font-size:13px!important}
+.actions{gap:7px!important}button{min-height:40px}
+.ui-advanced{margin-top:12px;border-top:1px solid #e5edf1;padding-top:9px}
+.ui-advanced>summary{cursor:pointer;color:#527386;font-size:13px;font-weight:700;padding:9px 0;list-style:none}
+.ui-advanced>summary::before{content:'⚙️ ';}.ui-advanced[open]>summary{margin-bottom:10px}
+.ui-advanced .notice{background:#f7fafb}
+.ui-main-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.ui-main-actions button{width:100%;margin:0}
+.ui-primary{width:100%;margin-top:8px}
+#plan .card>p.hint{display:none}
+#home .hint{display:none}
+@media(max-width:430px){.ui-main-actions{grid-template-columns:1fr} .card{padding:13px!important}}
+</style></head><body><header><div style="max-width:760px;margin:auto"><div style="font-size:12px;opacity:.8">FAMILY TRAVEL PLANNER</div><h1>우리 가족 여행 플래너</h1><p>여행 생성 → 관광지 선택 → 동선·예약 조정 → 식당 선택</p></div></header><main class="wrap"><div class="nav"><button class="on" data-tab="home">여행 목록</button><button data-tab="create">일정표 만들기</button></div>
+<section id="home"><div class="card"><h2>내 여행</h2><p class="hint">저장 정보는 이 브라우저에 보관됩니다. 다른 기기로 옮기려면 JSON 백업을 사용하세요.</p><div id="trips"></div><div class="actions"><button onclick="tab('create')">+ 새 여행 만들기</button><button class="outline" onclick="backup()">여행 데이터 백업</button><label style="margin:0"><input accept=".json" id="restore" onchange="restoreFile(event)" style="display:none" type="file"/><span class="btn outline" onclick="document.getElementById('restore').click()">백업 불러오기</span></label></div></div></section>
+<section class="hidden" id="create"><div class="card"><h2>새 여행</h2><div class="grid"><div class="wide"><label>여행 이름</label><input id="name" placeholder="예: 2027 부산 가족여행"/></div><div><label>출발지</label><input id="origin" value="충남 아산시 탕정면"/></div><div><label>목적지</label><input id="dest" placeholder="예: 부산"/></div><div><label>출발 날짜</label><input id="start" type="date"/></div><div><label>출발 시간</label><input id="depart" type="time" value="07:00"/></div><div><label>귀가 날짜</label><input id="end" type="date"/></div><div><label>귀가 도착 목표</label><input id="arrive" type="time" value="18:00"/></div><div class="wide"><label>경유지 (쉼표로 구분)</label><input id="vias" placeholder="예: 순천, 광양"/></div><div class="wide"><label>숙소 메모 (실제 숙소는 여행 열기 후 검색·선택)</label><textarea id="hotels" placeholder="예: 12/25 벨메르 호텔"></textarea></div><div class="wide"><label>가족·취향·고정 예약</label><textarea id="notes" placeholder="예: 성인 2명, 초등학생 2명, 해산물 제외, 26일 13시 체험 예약"></textarea></div></div><div class="actions"><button onclick="createTrip()">계획 만들기</button></div></div></section>
+<section class="hidden" id="plan"><div class="card"><div class="row"><h2 id="planTitle">여행 계획</h2><button class="outline small" onclick="tab('home')">목록으로</button><button class="outline small" onclick="showItinerary()">기존 일정표 열기</button></div><div class="hint" id="planInfo"></div><div class="actions"><button onclick="searchPlaces('tourism')">🌳 관광지 온라인 추천</button><button class="outline" onclick="manualPlace()">+ 장소 직접 추가</button></div><div id="searchStatus"></div><div id="results"></div></div><div class="card"><h2>방문 장소</h2><div class="actions"><button class="outline small" id="verifyCoordsBtn" onclick="verifyTripCoords()">📍 관광지 좌표 확인·저장</button><span id="coordVerifyStatus" class="hint"></span></div><div id="chosen"></div><div class="hotel-picker"><h3>🏨 숙소 검색·선택</h3><div class="grid"><div><label>숙박 시작일</label><select id="hotelDate"></select></div><div><label>숙소 검색</label><input id="hotelQuery" placeholder="예: 벨메르 여수 호텔"></div></div><button class="outline" onclick="searchHotelV39()">🔎 숙소 검색</button><div id="hotelSearchStatus" class="hint"></div><div id="hotelSearchResults"></div><button class="outline small" onclick="manualHotelV40()">좌표 직접 입력</button><div id="hotelSelectedList"></div><p class="hint">숙소는 검색 결과의 주소와 좌표를 확인한 뒤 선택하세요. 기존 텍스트 숙소는 자동으로 좌표가 확정되지 않습니다.</p></div><details class="ui-advanced"><summary>예약 추가·관리</summary><div class="notice">📌 예약 시간은 고정합니다. 예약 날짜·시각·장소를 입력하세요.</div><div class="grid"><div><label>예약 날짜</label><input id="fixedDate" type="date"/></div><div><label>예약 시각</label><input id="fixedTime" type="time" value="13:00"/></div><div class="wide"><label>예약 장소</label><select id="fixedPlace" onchange="syncFixedPlace()"><option value="">방문 장소를 먼저 선택하세요</option></select><div id="fixedCustomWrap" style="display:none;margin-top:8px"><label>직접 입력</label><input id="fixedTitle" placeholder="예약 장소·내용 입력"/></div></div></div><div class="actions"><button class="outline" onclick="addFixed()">+ 예약 고정하기</button></div><div id="fixedList"></div></details><button class="ui-primary" onclick="buildPlan()">✓ 일정 만들기 · 일정표 보기</button><button class="outline ui-primary" onclick="calculateDriving()">🚗 이동시간 계산</button><details class="ui-advanced"><summary>일정 분석·충돌 해결</summary><div class="hint" id="v21Suggestions"></div><div class="hint" id="smartV20Status"></div><div class="hint" id="optimizationStatus"></div><div class="hint" id="routeStatus">도로 조회는 인터넷 연결 시 시도합니다. 실패하면 이동시간을 임의로 표시하지 않습니다.</div></details></div></section><section class="hidden" id="itinerary"><div class="v30top"><div><div class="v30eyebrow">FAMILY TRIP · ITINERARY</div><h2 id="itineraryTitle">우리 가족 여행 일정</h2><p id="itineraryInfo"></p></div><button class="outline small" onclick="tab('plan')">← 장소·예약 수정</button></div><div class="v30days" id="itineraryDays"></div><div id="schedule"></div><div class="card v7bottom"><div class="actions"><button class="outline" onclick="exportHtml()">일정표 HTML 저장</button><button class="outline" onclick="exportCsv()">장소 CSV 저장</button></div></div></section>
+</main>
+<script>
+const KEY='family_travel_planner_v8';let data={trips:[]},active=null,latest=[];
+try{data=JSON.parse(localStorage.getItem(KEY))||data}catch(e){}if(!Array.isArray(data.trips))data={trips:[]};
+function save(){localStorage.setItem(KEY,JSON.stringify(data))}function tab(id){document.body.classList.toggle('itinerary-mode',id==='itinerary');document.querySelectorAll('main>section').forEach(e=>e.classList.add('hidden'));document.querySelectorAll('.nav button').forEach(e=>e.classList.toggle('on',e.dataset.tab===id));const target=document.getElementById(id);if(!target)return;target.classList.remove('hidden');if(id==='home')renderTrips();if(id==='create')setTimeout(syncWeights,0);}document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function nav(q){return 'https://map.naver.com/p/search/'+encodeURIComponent(q)}
+function renderTrips(){document.getElementById('trips').innerHTML=data.trips.map(t=>`<div class="line row"><div><b>${esc(t.name)}</b><div class="muted">${esc(t.dest)} · ${esc(t.start)} ~ ${esc(t.end)}</div></div><div class="actions"><button class="small" onclick="openTrip('${t.id}')">열기</button><button class="small outline" onclick="editTrip('${t.id}')">수정</button><button class="small outline" onclick="deleteTrip('${t.id}')">삭제</button></div></div>`).join('')||'<p>여행을 추가해 주세요.</p>'}
+function deleteTrip(id){let t=data.trips.find(x=>x.id===id);if(!t||!confirm(t.name+' 여행을 삭제할까요?'))return;data.trips=data.trips.filter(x=>x.id!==id);save();renderTrips()}
+function editTrip(id){let t=data.trips.find(x=>x.id===id);if(!t)return;let fields=[['name','여행 이름'],['dest','목적지'],['origin','출발지'],['start','출발 날짜'],['end','귀가 날짜'],['depart','출발 시각'],['arrive','귀가 시각'],['hotels','숙소']];let result={};for(let [key,label] of fields){let v=prompt(label,t[key]||'');if(v===null)return;result[key]=v.trim()}if(!result.dest||!result.start||!result.end||result.end<result.start){alert('목적지와 날짜를 확인하세요.');return}Object.assign(t,result);save();renderTrips();alert('수정했습니다. 기존 일정은 유지됩니다. 날짜가 바뀌었다면 일정 만들기를 다시 실행하세요.')}
+function val(id){return document.getElementById(id).value.trim()}function createTrip(){let t={id:'t'+Date.now(),name:val('name')||val('dest')+' 여행',origin:val('origin'),dest:val('dest'),start:val('start'),end:val('end'),depart:val('depart'),arrive:val('arrive'),vias:val('vias'),hotels:val('hotels'),notes:val('notes'),places:[],schedule:[]};if(!t.dest||!t.start||!t.end||t.end<t.start){alert('목적지와 올바른 출발·귀가 날짜를 입력해 주세요.');return}data.trips.push(t);save();openTrip(t.id)}function trip(){return data.trips.find(t=>t.id===active)}function openTrip(id){
+ active=id;const t=trip();
+ if(!t){alert('여행 데이터를 찾을 수 없습니다.');return}
+ const title=document.getElementById('planTitle'),info=document.getElementById('planInfo');
+ title.textContent=t.name||'여행';
+ info.textContent=`${t.origin||''} → ${t.dest||''} | ${t.start||''} ~ ${t.end||''} | 숙소: ${t.hotels||'미입력'}`;
+ // 먼저 여행 화면을 표시한 후 부가 UI를 각각 안전하게 렌더링
+ tab('plan');
+ for(const id of ['results','searchStatus']){const el=document.getElementById(id);if(el)el.innerHTML=''}
+ const jobs=[['방문 장소',renderChosen],['숙소',renderHotelsV39],['예약',renderFixed],['일정표',renderSchedule]];
+ const errors=[];
+ for(const [label,fn] of jobs){try{fn()}catch(e){console.error(label,e);errors.push(label+': '+e.message)}}
+ if(errors.length){let el=document.getElementById('schedule');if(el)el.insertAdjacentHTML('afterbegin','<div class="notice">일부 화면 오류: '+esc(errors.join(' / '))+'</div>')}
+}
+
+const YEOSU_SPOTS={
+ tourism:[
+ ['아쿠아플라넷 여수','수족관·실내 체험'],['여수해상케이블카','케이블카·전망'],['오동도','섬·산책'],['이순신광장','광장·도심'],['여수 엑스포해양공원','공원·바다'],['국립여수해양기상과학관','과학·체험'],['고소동 벽화마을','벽화·산책'],['하멜등대','바다·사진'],['돌산공원','전망·야경'],['여수 낭만포차거리','야경·거리'],['여수 예술랜드','전시·체험'],['향일암','사찰·전망'],['장도','예술·산책'],['웅천친수공원','해변·산책'],['소호동동다리','해안 산책'],['여수 해양레일바이크','레일바이크'],['여수 유월드 루지 테마파크','루지·놀이'],['여수 디오션 워터파크','물놀이·시즌 확인'],['여수 서시장','시장·먹거리'],['여수 진남관','역사'],['여수 해양공원','해안·산책'],['만성리 검은모래해변','해변']
+ ],
+ restaurant:[
+ ['내가조선의국밥이다 웅천점','한식·국밥'],['웅천국밥','한식·국밥'],['나진국밥','한식·국밥'],['유정해장국','한식·해장국'],['수유리우동집 여수엑스포점','일식형·우동'],['국수나무 여수엑스포점','분식·돈가스'],['청춘짬뽕','중식·짬뽕'],['산해반점','중식'],['브런치빈 여수점','양식·브런치'],['요쿠야마치 여수점','일식'],['돈가츠와','일식형·돈가스'],['여수 서시장','시장 먹거리']
+ ]
+};
+function curatedPlaces(type){return YEOSU_SPOTS[type].map((a,i)=>({id:'yeosu-'+type+'-'+i,name:a[0],kind:a[1]+' · 사전 조사 후보',category:type,address:'여수시 · 상세 위치는 지도 확인',source:'사전 조사',lat:null,lon:null}));}
+async function searchPlaces(type){
+ if(type==='tourism'){let target=document.querySelector('#plan .card #searchStatus');let first=document.querySelector('#plan .card #results');if(target&&first){document.querySelector('#plan .card').append(target,first)}}
+ const t=trip(),status=document.getElementById('searchStatus');document.getElementById('results').innerHTML='';
+ if(/여수/.test(t.dest||'')){
+  latest=curatedPlaces(type);rememberSearch(type,latest);status.innerHTML='<div class="notice"><b>여수 기본 추천 '+latest.length+'곳을 불러왔습니다.</b><br>인터넷 API에 연결하지 않아도 선택할 수 있습니다. 추천 순위나 영업 확인 결과는 아니므로 네이버지도에서 최종 확인하세요.</div><div class="actions"><button class="outline small" onclick="onlineSearch(\''+type+'\')">추가 온라인 검색 시도</button></div>';renderResults();return;
+ }
+ status.innerHTML='<div class="notice">해당 지역의 기본 목록은 아직 없습니다. 아래에서 온라인 검색을 시도하거나 장소를 직접 추가하세요.</div><div class="actions"><button class="outline small" onclick="onlineSearch(\''+type+'\')">온라인 검색 시도</button></div>';
+}
+async function onlineSearch(type){
+ const t=trip(),status=document.getElementById('searchStatus');status.innerHTML='<p class="hint">외부 지도 서버 검색 중… 최대 약 20초 소요될 수 있습니다.</p>';
+ try{
+  // 여수는 좌표를 미리 제공해 별도 지오코딩 요청을 피한다.
+  let lat=34.7604,lon=127.6622;
+  if(!/여수/.test(t.dest||'')){
+    const geo=await fetch('/api/geocode?format=json&limit=1&q='+encodeURIComponent(t.dest+', 대한민국'));
+    if(!geo.ok)throw Error('지역 좌표 검색 실패');
+    const loc=(await geo.json())[0];if(!loc)throw Error('목적지 좌표 검색 실패');
+    lat=Number(loc.lat);lon=Number(loc.lon);
+  }
+  const filter=type==='restaurant'?'["amenity"~"restaurant|cafe|fast_food"]':'["tourism"~"attraction|museum|viewpoint|theme_park|zoo|aquarium"]';
+  const q=`[out:json][timeout:15];(node(around:10000,${lat},${lon})${filter};way(around:10000,${lat},${lon})${filter};);out center 90;`;
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),18000);
+  let r;try{r=await fetch('https://overpass-api.de/api/interpreter?data='+encodeURIComponent(q),{signal:controller.signal});}finally{clearTimeout(timer)}
+  if(!r.ok)throw Error('서버 HTTP '+r.status);
+  const raw=await r.text();if(!raw.trimStart().startsWith('{'))throw Error('서버가 장소 데이터 대신 오류 페이지를 반환했습니다');
+  const js=JSON.parse(raw),seen=new Set();let found=(js.elements||[]).filter(e=>e.tags?.name).map(e=>({id:e.type+e.id,name:e.tags['name:ko']||e.tags.name,category:type,lat:e.lat??e.center?.lat,lon:e.lon??e.center?.lon,kind:e.tags.cuisine||e.tags.tourism||e.tags.amenity||'',address:'OSM 공개 지도 데이터'})).filter(p=>{let k=p.name.replace(/\s/g,'');if(seen.has(k))return false;seen.add(k);return true}).slice(0,45);
+  if(!found.length)throw Error('검색된 장소가 없습니다');
+  latest=found;rememberSearch(type,latest);for(const p of found)if(validCoords(p))coordCache()[locationKey(p.name)]={lat:+p.lat,lon:+p.lon,verified:true};save();status.innerHTML='<div class="notice">온라인 지도 데이터 '+found.length+'곳을 찾았습니다. 리뷰 순위가 아니며 영업시간은 미확인입니다.</div>';renderResults();
+ }catch(e){latest=/여수/.test(t.dest||'')?curatedPlaces(type):[];rememberSearch(type,latest);status.innerHTML='<div class="error">온라인 연결 실패: '+esc(e.message)+'. '+(latest.length?'여수 기본 추천 목록으로 자동 전환했습니다.':'직접 추가 또는 네이버지도 검색을 이용하세요.')+'</div><div class="actions"><a target="_blank" rel="noopener" href="'+nav(t.dest+' '+(type==='restaurant'?'맛집':'관광지'))+'">네이버지도 검색 ↗</a></div>';renderResults()}
+}
+function rememberSearch(type,places){const t=trip();if(!t)return;t.searchHistory=t.searchHistory||{};const byId=new Map((t.searchHistory[type]||[]).map(p=>[p.id||p.name,p]));for(const p of places)byId.set(p.id||p.name,p);t.searchHistory[type]=[...byId.values()].slice(-150);save()}
+function renderResults(){document.getElementById('results').innerHTML=latest.map((p,i)=>`<div class="place row"><div><b>${esc(p.name)}</b><p>${esc(p.kind)} · ${esc(p.address||'주소 미등록')}</p><a href="${nav(p.name+' '+trip().dest)}" target="_blank" rel="noopener">네이버지도 확인 ↗</a></div><button class="small" onclick="addPlace(${i})">선택</button></div>`).join('')}
+function addPlace(i){let p=latest[i],t=trip();if(validCoords(p))coordCache()[locationKey(p.name)]={lat:+p.lat,lon:+p.lon,verified:true};if(t.places.some(x=>x.id===p.id)){alert('이미 선택한 장소입니다.');return}t.places.push(p);save();renderChosen()}function manualRestaurant(){let name=prompt('식당 이름');if(!name?.trim())return;let t=trip();t.places.push({id:'r'+Date.now(),name:name.trim(),category:'restaurant',kind:'직접 입력'});save();renderChosen()}function manualPlace(){let name=prompt('추가할 장소 또는 식당 이름');if(!name?.trim())return;let type=confirm('음식점이면 확인, 관광지·체험 장소면 취소를 누르세요.')?'restaurant':'tourism';trip().places.push({id:'m'+Date.now(),name:name.trim(),category:type,kind:'직접 입력'});save();renderChosen()}
+function removePlace(i){trip().places.splice(i,1);save();renderChosen()}function renderChosen(){let t=trip();document.getElementById('chosen').innerHTML=t.places.length?t.places.map((p,i)=>`<div class="line row"><div><b>${esc(p.name)}</b> <span class="pill">${p.category==='restaurant'?'식당':'관광'}</span><div class="muted">${esc(p.kind)}</div></div><button class="outline small" onclick="removePlace(${i})">삭제</button></div>`).join(''):'<p class="hint">추천 장소를 검색하고 선택하세요. 직접 추가도 가능합니다.</p>';renderFixedPlaceOptions()}
+function dates(a,b){let out=[],d=new Date(a+'T12:00:00'),end=new Date(b+'T12:00:00');while(d<=end&&out.length<20){out.push(d.toISOString().slice(0,10));d.setDate(d.getDate()+1)}return out}function minutes(h){let [a,b]=String(h||'09:00').split(':').map(Number);return (a||0)*60+(b||0)}
+function clock(m){m=Math.max(0,Math.round(m));return String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}
+function stay(p){let n=p.name||'';return /아쿠아플라넷|예술랜드|기상과학관/.test(n)?125:/향일암|오동도|장도/.test(n)?90:/케이블카|레일바이크/.test(n)?70:55}
+function addFixed(){let t=trip(),date=val('fixedDate'),time=val('fixedTime'),place=document.getElementById('fixedPlace'),title=place.value==='__custom__'?val('fixedTitle'):place.value;if(!date||!time||!title||date<t.start||date>t.end){alert('여행 기간 안의 예약 날짜·시각·장소를 입력하세요.');return}t.fixed=t.fixed||[];t.fixed.push({id:'f'+Date.now(),date,time,title});save();renderFixed();buildPlan()}
+function removeFixed(id){trip().fixed=(trip().fixed||[]).filter(x=>x.id!==id);save();renderFixed();buildPlan()}
+function syncFixedPlace(){let select=document.getElementById('fixedPlace'),custom=document.getElementById('fixedCustomWrap');if(custom)custom.style.display=select?.value==='__custom__'?'block':'none'}
+function renderFixedPlaceOptions(){let select=document.getElementById('fixedPlace'),t=trip();if(!select||!t)return;let prev=select.value;let names=[...new Set((t.places||[]).filter(p=>p.category!=='restaurant').map(p=>p.name).filter(Boolean))];select.innerHTML='<option value="">예약 장소 선택</option>'+names.map(n=>'<option value="'+esc(n)+'">'+esc(n)+'</option>').join('')+'<option value="__custom__">+ 목록에 없는 장소 직접 입력</option>';if([...names,'__custom__'].includes(prev))select.value=prev;syncFixedPlace()}
+function renderFixed(){renderFixedPlaceOptions();let t=trip(),el=document.getElementById('fixedList');if(!t||!el)return;el.innerHTML=(t.fixed||[]).map(f=>`<div class="line row"><div>📌 ${esc(f.date)} ${esc(f.time)} · ${esc(f.title)}</div><button class="outline small" onclick="removeFixed('${f.id}')">삭제</button></div>`).join('')||'<p class="hint">등록된 고정 예약 없음</p>'}
+function distKm(a,b){if(!Number.isFinite(a?.lat)||!Number.isFinite(a?.lon)||!Number.isFinite(b?.lat)||!Number.isFinite(b?.lon))return null;let r=Math.PI/180,dlat=(a.lat-b.lat)*r,dlon=(a.lon-b.lon)*r,x=Math.sin(dlat/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dlon/2)**2;return 12742*Math.asin(Math.sqrt(x))}
+function sortNearby(arr){let rest=[...arr],out=[];while(rest.length){let last=out.at(-1);let idx=last?rest.reduce((best,p,i)=>{let d=distKm(last,p);return d!==null&&d<best.d?{i,d}:best},{i:0,d:Infinity}).i:0;out.push(rest.splice(idx,1)[0])}return out}
+
+let hotelSearchResultsV39=[];
+function renderHotelsV39(){
+ const t=trip(),date=document.getElementById('hotelDate'),list=document.getElementById('hotelSelectedList');
+ if(!t||!date||!list)return;
+ const previous=date.value;
+ const nights=dates(t.start,t.end).slice(0,-1);
+ date.innerHTML=nights.map(d=>`<option value="${esc(d)}">${esc(d)}</option>`).join('');
+ if(nights.includes(previous))date.value=previous;
+ list.innerHTML='<h4>선택한 숙소</h4>'+((t.hotelPlaces||[]).map((h,i)=>`<div class="line row"><div><b>${esc(h.name)}</b><div class="muted">${esc(h.date)} · ${esc(h.address||'주소 없음')}</div><div class="muted">📍 ${Number(h.lat).toFixed(5)}, ${Number(h.lon).toFixed(5)}</div></div><button class="outline small" onclick="removeHotelV39(${i})">삭제</button></div>`).join('')||'<p class="hint">좌표가 확인된 숙소가 없습니다. 검색해서 선택하세요.</p>');
+}
+async function hotelGeoQueryV40(q){
+ const u='/api/geocode?format=json&addressdetails=1&limit=8&q='+encodeURIComponent(q);
+ const r=await fetch(u,{headers:{Accept:'application/json'}});
+ if(!r.ok)throw Error('지도 검색 서버 응답 '+r.status);
+ return await r.json();
+}
+function hotelResultV40(p,name){
+ return {id:'hotel-'+(p.place_id||p.osm_id||Math.random().toString(36).slice(2)),name:name||p.name||p.display_name?.split(',')[0]||'숙소',address:p.display_name||p.address||'',lat:Number(p.lat),lon:Number(p.lon)};
+}
+function displayHotelResultsV40(){
+ const status=document.getElementById('hotelSearchStatus'),results=document.getElementById('hotelSearchResults');
+ status.textContent=hotelSearchResultsV39.length?`검색 결과 ${hotelSearchResultsV39.length}건 · 주소를 확인하고 선택하세요.`:'검색 결과가 없습니다. 이름을 줄이거나 주소로 다시 검색하세요.';
+ results.innerHTML=hotelSearchResultsV39.map((p,i)=>`<div class="line row"><div><b>${esc(p.name)}</b><div class="muted">${esc(p.address)}</div><div class="muted">📍 ${p.lat.toFixed(5)}, ${p.lon.toFixed(5)}</div></div><button class="small" onclick="chooseHotelV39(${i})">선택</button></div>`).join('');
+}
+async function searchHotelV39(){
+ const t=trip(),q=document.getElementById('hotelQuery')?.value.trim(),status=document.getElementById('hotelSearchStatus'),results=document.getElementById('hotelSearchResults');
+ if(!q){alert('숙소 이름이나 주소를 입력해 주세요.');return}
+ status.textContent='숙소 검색 중…';results.innerHTML='';hotelSearchResultsV39=[];
+ const city=t.dest||'',variants=[q];
+ if(city&&!q.includes(city))variants.push(q+' '+city);
+ if(!/대한민국|한국/.test(q))variants.push(q+' 대한민국');
+ // 이름+주소+도시를 무조건 붙이면 주소 검색이 실패하므로 독립적으로 검색
+ const unique=new Map();let errors=[];
+ for(const query of variants){
+  try{
+   const arr=await hotelGeoQueryV40(query);
+   for(const p of arr){
+    const item=hotelResultV40(p,q);
+    if(Number.isFinite(item.lat)&&Number.isFinite(item.lon))unique.set(item.id,item);
+   }
+   if(unique.size>=5)break;
+  }catch(e){errors.push(e.message)}
+ }
+ hotelSearchResultsV39=[...unique.values()];
+ displayHotelResultsV40();
+ if(!hotelSearchResultsV39.length){
+   status.textContent=errors.length?'지도 검색 실패 또는 결과 없음: '+errors[0]:'검색 결과 없음 · 다른 이름이나 주소로 검색하거나 좌표를 직접 입력하세요.';
+ }
+}
+function manualHotelV40(){
+ const t=trip(),date=document.getElementById('hotelDate')?.value;
+ if(!date){alert('숙박 날짜를 먼저 선택하세요.');return}
+ const name=prompt('숙소 이름');if(!name?.trim())return;
+ const address=prompt('숙소 주소 (선택 사항)')||'';
+ const lat=Number(prompt('위도 (예: 34.7)'));
+ const lon=Number(prompt('경도 (예: 127.7)'));
+ if(!Number.isFinite(lat)||!Number.isFinite(lon)||lat<-90||lat>90||lon<-180||lon>180||(!lat&&!lon)){alert('유효한 위도와 경도를 입력하세요.');return}
+ t.hotelPlaces=t.hotelPlaces||[];
+ t.hotelPlaces=t.hotelPlaces.filter(h=>h.date!==date);
+ t.hotelPlaces.push({id:'hotel-manual-'+Date.now(),name:name.trim(),address,lat,lon,date,manual:true});
+ t.hotelPlaces.sort((a,b)=>a.date.localeCompare(b.date));
+ save();renderHotelsV39();
+ document.getElementById('hotelSearchStatus').textContent='수동 좌표 저장 완료 · 지도에서 위치가 정확한지 확인하세요.';
+}
+
+function chooseHotelV39(i){
+ const t=trip(),p=hotelSearchResultsV39[i],date=document.getElementById('hotelDate')?.value;
+ if(!p||!date)return;
+ t.hotelPlaces=t.hotelPlaces||[];
+ t.hotelPlaces=t.hotelPlaces.filter(h=>h.date!==date);
+ t.hotelPlaces.push({...p,date});
+ t.hotelPlaces.sort((a,b)=>a.date.localeCompare(b.date));
+ // 이전 숙소 텍스트로부터 중복 일정을 만들지 않도록 구조화 숙소를 우선한다.
+ save();renderHotelsV39();
+ document.getElementById('hotelSearchStatus').textContent='숙소 저장 완료. 일정 만들기 또는 숙소 일정 반영을 실행하세요.';
+}
+function removeHotelV39(i){const t=trip();if(!confirm('선택한 숙소를 삭제할까요?'))return;t.hotelPlaces.splice(i,1);save();renderHotelsV39()}
+
+function hotelNights(t){
+ const lines=String(t.hotels||'').split(/\n|;|，/).map(x=>x.trim()).filter(Boolean),days=dates(t.start,t.end),out=[];
+ for(let i=0;i<lines.length;i++){
+  const line=lines[i];let m=line.match(/(20\d{2})[-./년 ]+(\d{1,2})[-./월 ]+(\d{1,2})/),short=line.match(/(?:^|\s)(\d{1,2})\s*[\/.월]\s*(\d{1,2})/);
+  let date=m?`${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`:short?`${t.start.slice(0,4)}-${short[1].padStart(2,'0')}-${short[2].padStart(2,'0')}`:days[i];
+  if(!days.includes(date))continue;
+  let name=line.replace(/(20\d{2})[-./년 ]+\d{1,2}[-./월 ]+\d{1,2}/,'').replace(/(?:^|\s)\d{1,2}\s*[\/.월]\s*\d{1,2}/,'').replace(/\(.*?\)/g,'').replace(/예약\s*완료/g,'').replace(/체크인|숙박/g,'').trim().replace(/^[-:·\s]+|[-:·\s]+$/g,'');
+  if(name)out.push({date,name});
+ }
+ return out;
+}
+function hotelEvents(t){
+ const ds=dates(t.start,t.end),nights=(t.hotelPlaces?.length?t.hotelPlaces:hotelNights(t)),events=[];
+ for(const h of nights){const i=ds.indexOf(h.date);events.push({date:h.date,time:'17:00',title:h.name+' 체크인',category:'hotel',hotelKey:h.date+'|'+h.name,hotelAction:'checkin',duration:30,hotelId:h.id||null,lat:h.lat,lon:h.lon});
+ if(i>=0&&i+1<ds.length)events.push({date:ds[i+1],time:'10:00',title:h.name+' 체크아웃',category:'hotel',hotelKey:h.date+'|'+h.name,hotelAction:'checkout',duration:20,hotelId:h.id||null,lat:h.lat,lon:h.lon});}
+ return events;
+}
+function syncHotels(){
+ const t=trip();if(!t||!t.schedule?.length)return;
+ const incoming=hotelEvents(t),present=t.schedule.flatMap(d=>d.items.filter(x=>x.category==='hotel'));
+ if(t.hotelPlaces?.length)for(const d of t.schedule)d.items=d.items.filter(x=>x.category!=='hotel'||incoming.some(h=>h.hotelKey===x.hotelKey&&h.hotelAction===x.hotelAction));
+ let added=0;
+ for(const e of incoming){const day=t.schedule.find(d=>d.date===e.date);if(!day)continue;
+  if(present.some(x=>x.hotelAction===e.hotelAction&&x.hotelKey===e.hotelKey)||day.items.some(x=>x.category==='hotel'&&x.title.includes(e.title.replace(/ 체크인| 체크아웃/,''))&&x.title.includes(e.hotelAction==='checkin'?'체크인':'체크아웃')))continue;
+  day.items.push({...e});added++;
+ }
+ save();renderSchedule();alert(added?`숙소 일정 ${added}건을 추가했습니다. 방문 시간을 확인해 주세요.`:'숙소 일정이 이미 반영되어 있거나 숙소 날짜를 확인해야 합니다.');
+}
+
+async function routePointV37(p,city){
+ if(!p)return null;
+ if(validCoords(p))return [+p.lon,+p.lat];
+ const name=(p.name||p.title||'').trim();
+ const isOrigin=!!p._origin;
+ const key=locationKey((isOrigin?'출발지:':'')+name+'|'+(isOrigin?'':city));
+ const cached=coordCache()[key];
+ if(cached&&Number.isFinite(+cached.lat)&&Number.isFinite(+cached.lon))return [+cached.lon,+cached.lat];
+ const variants=isOrigin?[name,name+' 충청남도',name+' 대한민국']:[name+' '+city,name,name+' 대한민국'];
+ for(const q of [...new Set(variants)]){
+  try{
+   const r=await fetch('/api/geocode?format=json&limit=3&q='+encodeURIComponent(q));
+   if(!r.ok)continue;
+   const arr=await r.json();
+   const v=arr.find(z=>Number.isFinite(+z.lat)&&Number.isFinite(+z.lon));
+   if(v){
+    const pos=[+v.lon,+v.lat];
+    if(!isOrigin){p.lon=pos[0];p.lat=pos[1]}
+    coordCache()[key]={lon:pos[0],lat:pos[1],verified:true,address:v.display_name};
+    return pos;
+   }
+  }catch(e){console.warn('좌표 조회 실패',q,e)}
+ }
+ return null;
+}
+async function legV37(a,b,city,t){
+ if(!a||!b)return null;
+ const from=await routePointV37(a,city),to=await routePointV37(b,city);
+ if(!from||!to)return null;
+ const key=from.map(x=>x.toFixed(5)).join(',')+'>'+to.map(x=>x.toFixed(5)).join(',');
+ t.roadCache=t.roadCache||{};
+ if(t.roadCache[key])return t.roadCache[key];
+ try{let r=await roadBetween(from,to);if(r){t.roadCache[key]=r;return r}}catch(e){}
+ return null;
+}
+function itineraryStopV37(x,t){
+ if(x.placeId){let p=(t.places||[]).find(p=>p.id===x.placeId);if(p)return p}
+ if(x.category==='hotel'){
+  const p=(t.hotelPlaces||[]).find(h=>h.id===x.hotelId||h.date+'|'+h.name===x.hotelKey);
+  return p||{name:x.title.replace(/ 체크인| 체크아웃/g,''),lat:x.lat,lon:x.lon};
+ }
+ if(x.category==='fixed'||x.category==='tourism')return {name:x.title.replace(/^📌\s*/,'')};
+ return null;
+}
+function mealStopV43(x,t,day){
+ if(x.category!=='restaurant')return null;
+ const chosen=t.meals?.[day.date+'_'+x.meal];
+ if(!chosen?.name)return null;
+ const found=[...(t.restaurantPlaces||[]),...(t.searchHistory?.restaurant||[]),...(t.places||[]),...FOOD_POOL]
+  .find(p=>locationKey(p.name)===locationKey(chosen.name));
+ const cached=coordCache()[locationKey(chosen.name)];
+ return {name:chosen.name,lat:chosen.lat??found?.lat??cached?.lat,lon:chosen.lon??found?.lon??cached?.lon};
+}
+async function recalculateDayV37(day,t,firstDay){
+ const items=day.items.filter(x=>x.category!=='warning'&&x.category!=='travel');
+ const fixed=items.filter(x=>x.category==='fixed');
+ const fixedIds=new Set(fixed.map(x=>x.placeId).filter(Boolean));
+ const ordered=items.filter(x=>x.category!=='fixed'&&x.category!=='move'&&!(x.placeId&&fixedIds.has(x.placeId)))
+  .sort((a,b)=>(a._order??items.indexOf(a))-(b._order??items.indexOf(b)));
+ if(!firstDay){
+   const checkout=ordered.find(x=>x.category==='hotel'&&x.hotelAction==='checkout');
+   if(checkout&&!checkout._manuallyMoved){ordered.splice(ordered.indexOf(checkout),1);ordered.unshift(checkout);}
+ }
+ for(const f of fixed.sort((a,b)=>minutes(a.time)-minutes(b.time))){
+  const pos=Number.isFinite(f._order)?Math.min(Math.max(0,f._order),ordered.length):(minutes(f.time)<=14*60?Math.min(2,ordered.length):ordered.length);
+  ordered.splice(pos,0,f);
+ }
+ let cursor=firstDay?minutes(t.depart||'07:00'):9*60;
+ let prev=firstDay&&t.origin?{name:t.origin,_origin:true,lat:t.originLat,lon:t.originLon}:null;
+ // 다음 날의 출발지는 전날 마지막 숙소 체크인 위치다.
+ if(!firstDay){
+   const dayIndex=(t.schedule||[]).findIndex(d=>d.date===day.date);
+   const prior=dayIndex>0?t.schedule[dayIndex-1]:null;
+   const priorHotel=prior?.items?.filter(x=>x.category==='hotel'&&x.hotelAction==='checkin').slice(-1)[0];
+   day.previousHotelName=priorHotel?.title||null;
+   const todayCheckout=ordered.find(x=>x.category==='hotel'&&x.hotelAction==='checkout');
+   prev=priorHotel?itineraryStopV37(priorHotel,t):(todayCheckout?itineraryStopV37(todayCheckout,t):null);
+
+ }
+
+ const out=items.filter(x=>x.category==='move'&&/출발/.test(x.title));
+ const warnings=[];let verified=0,unverified=0,provisional=false;
+ if(!firstDay&&!prev)warnings.push('전날 숙소 체크인 위치를 찾지 못했습니다. 숙소 검색·선택 후 숙소 일정을 반영하세요.');
+ for(let i=0;i<ordered.length;i++){
+  const x=ordered[i],meal=x.category==='restaurant';
+  const target=meal?mealStopV43(x,t,day):itineraryStopV37(x,t);
+  // 식당 미선택이면 장소가 없는 식사 시간만 확보한다. 다음 관광지에서 정상 이동 계산을 재개한다.
+  if(prev&&target&&!(x.category==='hotel'&&x.hotelAction==='checkout'&&locationKey(prev.name)===locationKey(target.name))){
+   const leg=await Promise.race([legV37(prev,target,t.dest,t),new Promise(resolve=>setTimeout(()=>resolve(null),5500))]);
+   if(leg){
+    out.push({time:clock(cursor),title:`🚗 이동 · ${leg.min}분 / ${leg.km}km`,category:'travel',duration:leg.min});
+    cursor+=leg.min;verified++;
+   }else{
+    provisional=true;unverified++;
+    out.push({time:clock(cursor),title:`🚗 이동시간 미확인 · ${prev.name} → ${target.name}`,category:'travel',duration:0,unverified:true});
+    warnings.push(`이동시간 미확인: ${prev.name} → ${target.name} · 이후 시간은 임시 계산`);
+   }
+  }
+  const duration=Number(x.duration)||(meal?60:x.category==='hotel'?25:60);
+  if(x.category==='fixed'){
+   const booked=minutes(x.time);
+   if(cursor>booked)warnings.push(`예약 충돌 가능: ${x.title} ${x.time} (계산상 ${clock(cursor)}${provisional?' · 미확인 구간 포함':''})`);
+   else cursor=booked;
+  }else if(meal){
+   const earliest=x.meal==='dinner'?17*60+30:x.meal==='breakfast'?8*60:11*60;
+   cursor=Math.max(cursor,earliest);
+  }else if(x.category==='hotel'&&x.hotelAction==='checkin')cursor=Math.max(cursor,15*60);
+  if(x.category!=='fixed')x.time=clock(cursor);
+  x.timeProvisional=provisional;
+  x.duration=duration;
+  if(meal){
+   const chosen=t.meals?.[day.date+'_'+x.meal];
+   x.title=chosen?.name||((x.meal==='dinner'?'저녁':x.meal==='breakfast'?'아침':'점심')+' · 식당 선택');
+   if(!chosen)warnings.push(`${x.meal==='dinner'?'저녁':'점심'} 식당 미선택 · 식당 경유시간 미반영`);
+  }
+  out.push(x);cursor+=duration;
+  if(target)prev=target;
+ }
+ out.push(...items.filter(x=>x.category==='move'&&!/출발/.test(x.title)));
+ day.items=out;day.routeWarnings=warnings;
+ return {warnings,verified,unverified};
+}
+
+async function recalcExistingV38(){
+ const t=trip();if(!t?.schedule?.length)return;
+ const btn=document.getElementById('recalcV38');
+ if(btn){btn.disabled=true;btn.textContent='계산 중…'}
+ try{
+  const results=[];
+  for(let i=0;i<t.schedule.length;i++)results.push(await recalculateDayV37(t.schedule[i],t,i===0));
+  t.routeCalculation={date:new Date().toISOString(),verified:results.reduce((n,r)=>n+r.verified,0),unverified:results.reduce((n,r)=>n+r.unverified,0),warnings:results.flatMap(r=>r.warnings)};
+  save();renderSchedule();
+ }catch(e){alert('이동시간 재계산 실패: '+e.message)}
+ finally{if(btn){btn.disabled=false;btn.textContent='🚗 이동·체류시간 다시 계산'}}
+}
+async function buildPlan(){
+ const t=trip();if(!t){alert('여행을 먼저 선택해 주세요.');return}
+ const ds=dates(t.start,t.end),tour=(t.places||[]).filter(p=>p.category!=='restaurant');
+ if(!ds.length||!tour.length){alert('여행 날짜와 방문 장소를 먼저 확인해 주세요.');return}
+ if(t.schedule?.length&&!confirm('기존 일정을 새로 계산합니다. 직접 수정한 일정은 덮어써질 수 있습니다. 계속할까요?'))return;
+ const btn=[...document.querySelectorAll('button')].find(b=>b.getAttribute('onclick')==='buildPlan()');
+ if(btn){btn.disabled=true;btn.textContent='🚗 이동시간 계산 중…'}
+ try{
+  const assigned=ds.map(()=>[]),fixed=t.fixed||[];
+  for(const p of tour){
+   const f=fixed.find(f=>f.title===p.name||f.title.includes(p.name)||p.name.includes(f.title));
+   const fi=f?ds.indexOf(f.date):-1;
+   const idx=fi>=0?fi:assigned.reduce((best,a,i)=>a.length<assigned[best].length?i:best,0);
+   assigned[idx].push(p);
+  }
+  const newSchedule=ds.map((date,i)=>{
+   const spots=sortNearby(assigned[i]),fday=fixed.filter(f=>f.date===date);
+   const items=[];
+   if(i===0)items.push({time:t.depart||'07:00',title:'출발 · '+t.origin,category:'move'});
+   let order=0;
+   for(let j=0;j<spots.length;j++){
+    if(j===Math.ceil(spots.length/2))items.push({time:'12:00',title:'점심 · 식당 선택',category:'restaurant',meal:'lunch',duration:60,_order:order++});
+    const p=spots[j],f=fday.find(f=>f.title===p.name||f.title.includes(p.name)||p.name.includes(f.title));
+    items.push({time:f?.time||'09:00',title:f?'📌 '+f.title:p.name,category:f?'fixed':'tourism',placeId:p.id,duration:stay(p),_order:order++});
+   }
+   if(!items.some(x=>x.meal==='lunch'))items.push({time:'12:00',title:'점심 · 식당 선택',category:'restaurant',meal:'lunch',duration:60,_order:order++});
+   for(const f of fday)if(!items.some(x=>x.category==='fixed'&&x.title==='📌 '+f.title))items.push({time:f.time,title:'📌 '+f.title,category:'fixed',duration:60,_order:order++});
+   if(i<ds.length-1)items.push({time:'18:00',title:'저녁 · 식당 선택',category:'restaurant',meal:'dinner',duration:75,_order:order++});
+   items.push(...hotelEvents(t).filter(h=>h.date===date).map(h=>({...h,_order:order++})));
+   if(i===ds.length-1)items.push({time:t.arrive||'18:00',title:'귀가 도착 목표 · '+t.origin,category:'move'});
+   return {date,items};
+  });
+  const all=[];
+  for(let i=0;i<newSchedule.length;i++)all.push(await recalculateDayV37(newSchedule[i],t,i===0));
+  t.schedule=newSchedule;
+  t.routeCalculation={date:new Date().toISOString(),verified:all.reduce((n,x)=>n+x.verified,0),unverified:all.reduce((n,x)=>n+x.unverified,0),warnings:all.flatMap(x=>x.warnings)};
+  save();showItinerary();
+  if(t.routeCalculation.warnings.length)alert('일정은 생성했습니다. 이동시간 미확인 또는 예약 충돌 '+t.routeCalculation.warnings.length+'건이 있습니다. 일정표 상단 안내를 확인하세요.');
+ }catch(e){console.error(e);alert('일정 계산 중 오류: '+e.message)}
+ finally{if(btn){btn.disabled=false;btn.textContent='일정 만들기 · 일정표 보기'}}
+}
+
+const FOOD_AREAS={expo:['아쿠아플라넷','엑스포','기상과학관','만성리','레일바이크'],center:['이순신광장','오동도','하멜','벽화','진남관','해양공원','서시장'],dolsan:['돌산','향일암','예술랜드'],ungcheon:['웅천','장도','소호','디오션'],other:[]};
+const FOOD_POOL=[
+{name:'미가칼국수',area:'expo',cuisine:'한식',meal:['lunch','dinner'],note:'엑스포권 · 칼국수(해산물 메뉴 주의)',hours:'10:00~20:00',source:'지역 업체 정보'},
+{name:'밥장인 여수엑스포점',area:'expo',cuisine:'한식',meal:['lunch','dinner'],note:'김치찌개·돼지고기 찌개',hours:'미확인',source:'업체 정보'},
+{name:'국수나무 여수엑스포점',area:'expo',cuisine:'한식',meal:['lunch','dinner'],note:'국수·돈가스',hours:'11:00~20:30',source:'다이닝코드'},
+{name:'쑝쑝돈까스 여수관문점',area:'expo',cuisine:'일식',meal:['lunch','dinner'],note:'돈가스·파스타',hours:'10:30~22:00 안내',source:'방문 후기'},
+{name:'국수나무 여수엑스포점',area:'expo',cuisine:'일식',meal:['lunch','dinner'],note:'우동·돈가스 복합 메뉴',hours:'11:00~20:30',source:'다이닝코드'},
+{name:'산해반점',area:'center',cuisine:'중식',meal:['lunch','dinner'],note:'엑스포에서 시내 방향',hours:'미확인',source:'방문 소개'},
+{name:'아쿠아플라넷 여수 푸드코트',area:'expo',cuisine:'중식',meal:['lunch','dinner'],note:'볶음밥·자장면 등 혼합 푸드코트',hours:'09:30~18:30 안내',source:'여수시 관광정보'},
+{name:'아쿠아플라넷 여수 푸드코트',area:'expo',cuisine:'양식',meal:['lunch','dinner'],note:'피자·돈가스 등 혼합 푸드코트',hours:'09:30~18:30 안내',source:'여수시 관광정보'},
+{name:'PS파스타',area:'center',cuisine:'양식',meal:['lunch','dinner'],note:'시내권 파스타',hours:'미확인',source:'관광지 주변 맛집 소개'},
+{name:'내가조선의국밥이다 웅천점',area:'ungcheon',cuisine:'한식',meal:['lunch','dinner'],note:'웅천 국밥',hours:'07:00~21:00 안내',source:'다이닝코드'},
+{name:'웅천국밥',area:'ungcheon',cuisine:'한식',meal:['lunch','dinner'],note:'웅천 국밥',hours:'07:00~21:00 안내',source:'다이닝코드'},
+{name:'이바우국밥 여수웅천점',area:'ungcheon',cuisine:'한식',meal:['lunch','dinner'],note:'살코기·순대국밥',hours:'10:00~24:00 안내',source:'방문 후기'},
+{name:'소판돈',area:'ungcheon',cuisine:'양식',meal:['lunch','dinner'],note:'돈가스·함박스테이크 경양식',hours:'11:00~20:00 안내',source:'업체 정보'},
+{name:'왕비돈까스 여수점',area:'ungcheon',cuisine:'일식',meal:['lunch','dinner'],note:'돈가스·면요리',hours:'11:30~21:00 안내',source:'방문 후기'},
+{name:'본부',area:'other',cuisine:'일식',meal:['lunch','dinner'],note:'학동 · 돈가스·우동',hours:'11:30~20:30 안내',source:'업체 정보'},
+{name:'서현',area:'ungcheon',cuisine:'중식',meal:['lunch','dinner'],note:'웅천 · 중식',hours:'미확인',source:'업체 정보'},
+{name:'우스브런치 웅천점',area:'ungcheon',cuisine:'양식',meal:['lunch','dinner'],note:'파스타·버거·브런치',hours:'11:00~20:30 안내',source:'다이닝코드'},
+{name:'아웃백스테이크하우스 여수웅천점',area:'ungcheon',cuisine:'양식',meal:['lunch','dinner'],note:'스테이크·파스타',hours:'11:00~21:30 안내',source:'업체 정보'},
+{name:'어나더키친 여수점',area:'ungcheon',cuisine:'양식',meal:['lunch','dinner'],note:'스테이크·파스타',hours:'11:30~15:00 / 16:30~21:30 안내',source:'업체 정보'},
+{name:'홍익돈까스 여수점',area:'other',cuisine:'양식',meal:['lunch','dinner'],note:'학용동 · 돈가스·파스타',hours:'11:30~14:30 / 17:00~20:00 안내',source:'업체 정보'}
+];
+function mealArea(day){let names=day.items.filter(x=>x.category==='tourism').map(x=>x.title).join(' ');for(let [area,words] of Object.entries(FOOD_AREAS)){if(words.some(w=>names.includes(w)))return area}return 'other'}
+function normRestaurant(n){return String(n||'').replace(/\s|[·.,()\-]/g,'').toLowerCase()}
+function hourStatus(p,meal){
+ const h=p.hours||'';if(!/\d{1,2}:\d{2}/.test(h))return {ok:true,label:'영업시간 미확인',penalty:15};
+ const target=meal==='lunch'?12*60:18*60;
+ const spans=[...h.matchAll(/(\d{1,2}):(\d{2})\s*[~～-]\s*(\d{1,2}):(\d{2})/g)];
+ if(!spans.length)return {ok:true,label:'영업시간 재확인',penalty:12};
+ const valid=spans.some(m=>{let a=+m[1]*60+(+m[2]),b=+m[3]*60+(+m[4]);return b<a?(target>=a||target<=b):(target>=a&&target<=b)});
+ return {ok:valid,label:valid?'일반 영업시간상 가능':'일반 영업시간과 불일치',penalty:valid?0:100};
+}
+function listCount(name){return (trip()?.publicLists||[]).filter(l=>(l.restaurants||[]).some(n=>normRestaurant(n)===normRestaurant(name))).length}
+function addPublicList(){let t=trip(),name=val('listName'),restaurants=val('listRestaurants').split(/\n|,/).map(x=>x.trim()).filter(Boolean);if(!name||!restaurants.length){alert('리스트 이름과 식당을 입력해 주세요.');return}t.publicLists=t.publicLists||[];let idx=t.publicLists.findIndex(l=>l.name===name);let item={name,restaurants:[...new Set(restaurants)]};if(idx>=0)t.publicLists[idx]=item;else t.publicLists.push(item);save();renderListSummary();renderMealRecommendations()}
+function removePublicList(i){trip().publicLists.splice(i,1);save();renderListSummary();renderMealRecommendations()}
+function renderListSummary(){let el=document.getElementById('listSummary');if(!el)return;let t=trip();el.innerHTML=(t?.publicLists||[]).map((l,i)=>`<div class="line row"><span>${esc(l.name)} · ${l.restaurants.length}곳</span><button class="small outline" onclick="removePublicList(${i})">삭제</button></div>`).join('')||'검토한 공개 리스트 없음'}
+async function geoName(name,city){let u='/api/geocode?format=json&limit=1&q='+encodeURIComponent(name+' '+city+' 대한민국');let r=await fetch(u);if(!r.ok)throw Error('좌표 서버 제한');let a=await r.json();return a.length?[+a[0].lon,+a[0].lat]:null}
+async function roadBetween(a,b){let r=await fetch('/api/route/route/v1/driving/'+a.join(',')+';'+b.join(',')+'?overview=false');if(!r.ok)throw Error('도로 서버 제한');let v=(await r.json()).routes?.[0];return v?{min:Math.ceil(v.duration/60),km:Math.round(v.distance/100)/10}:null}
+async function rankRestaurantRoutes(){let t=trip(),el=document.getElementById('listSummary');if(!t.schedule?.length)return;el.textContent='관광지와 식당 사이의 실제 도로 이동시간을 조회하고 있습니다…';let cache={},road={...t.restaurantRoad},count=0;try{for(let day of t.schedule){let stops=day.items.filter(x=>x.category==='tourism'||x.category==='fixed');for(let meal of ['lunch','dinner']){let target=stops.find(x=>minutes(x.time)<(meal==='lunch'?13*60:19*60))||stops[0];if(!target)continue;let from=target.title.replace(/^📌\s*/,''),a=cache[from]??(cache[from]=await geoName(from,t.dest));if(!a)continue;let pool=FOOD_POOL.filter(p=>p.meal.includes(meal));for(let p of pool){let k=day.date+'_'+meal+'_'+normRestaurant(p.name);if(road[k])continue;let b=cache[p.name]??(cache[p.name]=await geoName(p.name,t.dest));if(!b)continue;let r=await roadBetween(a,b);if(r){road[k]=r;count++}}}}t.restaurantRoad=road;save();renderListSummary();renderMealRecommendations();el.insertAdjacentHTML('afterbegin',`<p>도로 조회 완료 · 신규 ${count}개 후보 구간. 실시간 교통 미반영.</p>`)}catch(e){t.restaurantRoad=road;save();renderListSummary();renderMealRecommendations();el.insertAdjacentHTML('afterbegin',`<p class="error">일부 조회 실패: ${esc(e.message)} · 성공한 ${count}개 결과는 저장했습니다.</p>`)}}
+function mealCandidates(day,cuisine,meal){
+ let area=mealArea(day),used=new Set(Object.entries(trip().meals||{}).filter(([k])=>k!==day.date+'_'+meal).map(([,v])=>normRestaurant(v.name)));
+ let unique=new Set();
+ return FOOD_POOL.filter(p=>{let key=normRestaurant(p.name);if(p.cuisine!==cuisine||!p.meal.includes(meal)||used.has(key)||unique.has(key))return false;unique.add(key);return true})
+ .map(p=>{let hours=hourStatus(p,meal);let overlap=listCount(p.name),road=trip().restaurantRoad?.[day.date+'_'+meal+'_'+normRestaurant(p.name)];let w=trip().recommendWeights||{road:50,taste:70,lists:40};let family=/돈가스|국밥|돼지고기|스테이크|파스타|우동|함박/.test(p.note);let score=(p.area===area?45:p.area==='other'?12:20)+(hours.penalty?0:20)+(family?20:5)*w.taste/50+Math.min(5,overlap)*w.lists/10-(road?.min!=null?road.min*w.road/50:0)-(hours.penalty>=100?80:hours.penalty);score=Math.round(score)+(trip().familyFeedback?.[normRestaurant(p.name)]||0)*35;return {...p,overlap,road,score,hourLabel:hours.label,hourOk:hours.ok,matchArea:p.area===area}})
+ .filter(p=>p.hourOk&&(trip().familyFeedback?.[normRestaurant(p.name)]||0)!==-1).sort((a,b)=>b.score-a.score||a.name.localeCompare(b.name,'ko')).slice(0,5)
+}
+function renderMealRecommendations(){let t=trip(),root=document.getElementById('mealRecommendations');if(!t?.schedule?.length){root.innerHTML='';return}root.innerHTML=t.schedule.map(day=>`<div class="day"><h3>${esc(day.date)}</h3><p class="hint">${esc(day.items.filter(x=>x.category==='tourism'||x.category==='fixed').map(x=>x.title).join(' → '))}</p>${['lunch','dinner'].map(meal=>{let key=day.date+'_'+meal,selected=t.meals?.[key],active=t.cuisineTabs?.[key]||'한식';return `<div class="mealbox"><div class="mealhead">${meal==='lunch'?'🍚 점심':meal==='breakfast'?'🥐 아침':'🍽️ 저녁'} · ${selected?'선택: '+esc(selected.name):'식당 선택 대기'}</div><p class="hint">적합도는 동선·일반 영업시간·가족 메뉴 기준의 내부 점수입니다. 직접 입력한 공개 리스트의 중복 횟수와 조회된 도로 이동시간을 반영합니다. 네이버 실제 저장 수는 제공되지 않습니다. 공휴일 영업은 별도 확인하세요.</p><div class="cuisines">${['한식','일식','중식','양식'].map(c=>`<button class="${active===c?'':'outline'} small" onclick="showMealOptions('${day.date}','${meal}','${c}')">${c}</button>`).join('')}</div><div id="meal-${key}"></div></div>`}).join('')}</div>`).join('');t.schedule.forEach(d=>['lunch','dinner'].forEach(m=>showMealOptions(d.date,m,t.cuisineTabs?.[d.date+'_'+m]||'한식')))}
+function showMealOptions(date,meal,cuisine){let t=trip(),day=t.schedule.find(x=>x.date===date),key=date+'_'+meal,root=document.getElementById('meal-'+key);if(!root)return;t.cuisineTabs=t.cuisineTabs||{};t.cuisineTabs[key]=cuisine;root.parentElement.querySelectorAll('.cuisines button').forEach(b=>{b.classList.toggle('outline',b.textContent!==cuisine)});let list=mealCandidates(day,cuisine,meal),sel=t.meals?.[key];root.innerHTML=(list.length?list.map((p,i)=>`<label class="place" style="display:block;cursor:pointer"><div class="row"><span><b>${esc(p.name)}</b> ${sel?.name===p.name?'✔ 선택됨':''}</span><button class="small ${sel?.name===p.name?'outline':''}" onclick="chooseMeal('${date}','${meal}',${i},'${cuisine}')">${sel?.name===p.name?'선택됨':'선택'}</button></div><p><b>추천 적합도 ${p.score}점</b> · ${p.matchArea?'관광지 동일 권역':'다른 권역 · 이동 확인'} · ${esc(p.hourLabel)} · 공개 리스트 ${p.overlap}개 · 도로 ${p.road?.min!=null?p.road.min+'분 / '+p.road.km+'km':'미조회'}</p><p class="hint"><b>추천 이유:</b> ${p.matchArea?'선택한 관광지와 같은 권역입니다.':'다른 권역이므로 이동시간 확인이 필요합니다.'} ${p.road?.min!=null?'도로 이동 약 '+p.road.min+'분입니다.':'도로 이동시간은 아직 조회되지 않았습니다.'} ${p.overlap?'직접 등록한 공개 리스트 '+p.overlap+'개에 등장했습니다.':'등록된 공개 리스트 중복 근거는 없습니다.'} ${p.hourLabel==='영업시간 미확인'?'영업시간 확인이 필요합니다.':esc(p.hourLabel)}</p><p>${esc(p.note)} · 일반 영업 ${esc(p.hours||'미확인')} · 출처 ${esc(p.source||'미확인')}</p><a href="${nav(p.name+' 여수')}" target="_blank" rel="noopener">네이버지도 · 영업 확인 ↗</a></label>`).join(''):'<p class="hint">해당 시간대에 추천할 검토 후보가 없습니다. 다른 음식 종류를 선택하거나 지도에서 직접 확인해 주세요.</p>')+`<a target="_blank" rel="noopener" href="${nav(t.dest+' '+cuisine+' 맛집')}">주변 ${cuisine} 식당 더 찾아보기 ↗</a>`;save()}
+function chooseMeal(date,meal,i,cuisine){let t=trip(),day=t.schedule.find(x=>x.date===date),p=mealCandidates(day,cuisine,meal)[i];if(!p)return;t.meals=t.meals||{};t.meals[date+'_'+meal]={name:p.name,cuisine:p.cuisine};save();buildPlan()}
+async function calculateDriving(){let t=trip(),box=document.getElementById('routeStatus');if(!t.schedule?.length){box.textContent='관광지 일정 초안을 먼저 만드세요.';return}box.textContent='장소 좌표와 도로 경로 조회 중…';let result={};try{for(let day of t.schedule){let stops=day.items.filter(x=>x.category==='tourism'||(x.category==='restaurant'&&!x.title.includes('선택 대기')));let coords=[];for(let stop of stops){let q=stop.title+' 여수 전라남도';let u='/api/geocode?format=json&limit=1&q='+encodeURIComponent(q);let r=await fetch(u,{headers:{'Accept':'application/json'}});if(!r.ok)throw Error('장소 좌표 조회 제한');let a=await r.json();if(!a.length){coords.push(null);continue}coords.push([Number(a[0].lon),Number(a[0].lat)]);}
+let legs=[];for(let i=1;i<stops.length;i++){if(!coords[i-1]||!coords[i]){legs.push(null);continue}let pair=[coords[i-1],coords[i]].map(p=>p.join(',')).join(';');let r=await fetch('/api/route/route/v1/driving/'+pair+'?overview=false');if(!r.ok)throw Error('도로 경로 조회 제한');let a=await r.json();legs.push(a.routes?.[0]?{min:Math.ceil(a.routes[0].duration/60),km:Math.round(a.routes[0].distance/100)/10}:null)}result[day.date]={stops:stops.map(x=>x.title),legs}}t.routeData=result;save();buildPlan();box.textContent='도로 이동시간 조회 결과를 일정 아래에 표시했습니다. 무료 공개 경로 서버의 참고값이며 실시간 교통상황은 반영되지 않습니다.';}catch(e){box.textContent='온라인 도로 조회 실패: '+e.message+' · 지도 검색 링크로 확인하세요. 일부만 계산된 수치는 표시하지 않습니다.'}}
+
+let movingVisitV45=false;
+async function moveVisit(date,index,direction){
+ if(movingVisitV45)return;
+ const t=trip(),day=t?.schedule?.find(d=>d.date===date);
+ if(!day)return;
+ const clicked=day.items[index];
+ if(!clicked||!['tourism','restaurant','hotel'].includes(clicked.category))return;
+ // 이동시간 표시 항목을 제외한 실제 방문 순서를 기준으로 이동한다.
+ const core=day.items.filter(x=>x.category!=='travel'&&x.category!=='warning');
+ const movable=core.filter(x=>['tourism','restaurant','hotel'].includes(x.category));
+ const pos=movable.indexOf(clicked),neighbor=movable[pos+direction];
+ if(!neighbor){alert('이 방향으로 이동할 다른 관광지 또는 식사가 없습니다.');return}
+ const a=core.indexOf(clicked),b=core.indexOf(neighbor);
+ [core[a],core[b]]=[core[b],core[a]];
+ if(clicked.category==='hotel')clicked._manuallyMoved=true;
+ if(neighbor.category==='hotel')neighbor._manuallyMoved=true;
+ // 정렬에 사용되는 _order를 전부 갱신해야 예전 순서가 복원되지 않는다.
+ core.filter(x=>x.category!=='move').forEach((x,i)=>x._order=i);
+ day.items=core;
+ save();renderSchedule();
+ movingVisitV45=true;
+ try{
+  const result=await recalculateDayV37(day,t,date===t.start);
+  t.routeCalculation={date:new Date().toISOString(),verified:result.verified,unverified:result.unverified,warnings:result.warnings};
+  save();renderSchedule();
+ }catch(e){console.error(e);save();renderSchedule();alert('순서는 변경했습니다. 이동시간 계산이 실패했습니다.')}
+ finally{movingVisitV45=false}
+}
+
+
+// v20: conservative schedule audit. Preserve imported schedule, fixed appointments and hotel entries.
+function v20Minutes(v){let m=String(v||'').match(/^(\d{1,2}):(\d{2})$/);return m?Number(m[1])*60+Number(m[2]):null}
+function v20Clock(n){let d=Math.floor(n/1440),v=((n%1440)+1440)%1440;return String(Math.floor(v/60)).padStart(2,'0')+':'+String(v%60).padStart(2,'0')+(d?' (+'+d+'일)':'')}
+function v20RoadLeg(t,date,a,b){let r=t.routeData?.[date];if(!r)return null;let ix=r.stops.findIndex((x,i)=>x===a&&r.stops[i+1]===b);return ix>=0&&r.legs[ix]?.min!=null?r.legs[ix].min:null}
+function v20IsStop(x){return ['tourism','fixed','restaurant','hotel'].includes(x.category)}
+function v20AuditDay(t,day){let events=day.items.filter(x=>x.category!=='warning').slice().sort((a,b)=>String(a.time).localeCompare(String(b.time))),warnings=[],roadTotal=0,known=0,missing=0,prev=null,prevEnd=null;for(const x of events){let at=v20Minutes(x.time);if(at===null)continue;let isAnchor=x.category==='fixed'||x.category==='hotel'||(x.category==='move'&&/귀가|출발|도착 목표/.test(x.title));if(prev&&v20IsStop(x)){let leg=v20RoadLeg(t,day.date,prev.title,x.title);if(leg===null){missing++;}else{known++;roadTotal+=leg;if(prevEnd!==null&&prevEnd+leg>at){warnings.push(`${x.time} ${x.title}: 앞 장소에서 도로 이동 ${leg}분을 더하면 약 ${prevEnd+leg-at}분 부족`);}}}if(isAnchor&&prevEnd!==null&&prevEnd>at)warnings.push(`${x.time} ${x.title}: 앞 일정 종료가 고정 시각보다 ${prevEnd-at}분 늦음`);if(v20IsStop(x)){prev=x;prevEnd=at+(Number(x.duration)||0)}}let end=day.items.find(x=>x.category==='move'&&/귀가 도착|도착 목표|탕정 도착/.test(x.title));if(end&&day.date===t.end){let target=v20Minutes(t.arrive);if(target!==null&&v20Minutes(end.time)>target)warnings.push(`귀가 목표 ${t.arrive} 초과`)}return {warnings,roadTotal,known,missing}}
+function smartScheduleV20(){let t=trip(),box=document.getElementById('smartV20Status');if(!t?.schedule?.length){box.textContent='먼저 여행 일정을 생성하세요.';return}let report=t.schedule.map(day=>({date:day.date,...v20AuditDay(t,day)})),count=report.reduce((a,r)=>a+r.warnings.length,0);t.v20Audit={at:new Date().toISOString(),report};save();box.innerHTML='<div class="notice"><b>🧭 v20 일정 점검 · 예약/숙소 시각은 변경하지 않음</b>'+report.map(r=>'<div><b>'+esc(r.date)+'</b> · 확인된 도로 구간 '+r.known+'개 ('+r.roadTotal+'분), 미확인 '+r.missing+'개'+(r.warnings.length?r.warnings.map(w=>'<div class="error">⚠️ '+esc(w)+'</div>').join(''):'<div>검출된 시간 충돌 없음 (미확인 이동 구간 제외)</div>')+'</div>').join('')+'<p class="hint">도로 경로 조회 후 다시 점검하면 정확도가 높아집니다. 이 기능은 확정된 예약·숙소·원래 일정표를 자동으로 덮어쓰지 않습니다. 도로 미확인 구간의 소요시간을 임의로 추정하지 않습니다.</p></div>';}
+
+
+// v21: non-destructive scheduling recommendations and explicit family preference feedback.
+function ratePlaceV21(v){let t=trip(),input=document.getElementById('feedbackName'),name=input?.value.trim();if(!t||!name){alert('식당 이름을 입력하세요.');return}t.familyFeedback=t.familyFeedback||{};let key=normRestaurant(name);if(v===0)delete t.familyFeedback[key];else t.familyFeedback[key]=v;save();renderFeedbackV21();if(t.schedule?.length)renderMealRecommendations()}
+function renderFeedbackV21(){let el=document.getElementById('feedbackSummary'),t=trip();if(!el||!t)return;let a=Object.entries(t.familyFeedback||{});el.innerHTML=a.length?a.map(([n,v])=>'<span class="pill">'+(v===1?'👍 ':'👎 ')+esc(n)+'</span>').join(' '):'<span class="hint">아직 등록된 취향 피드백이 없습니다.</span>'}
+function v21Anchor(x){return x.category==='fixed'||x.category==='hotel'||(x.category==='move'&&/귀가|도착 목표|탕정 도착/.test(x.title))}
+function suggestScheduleV21(){let t=trip(),el=document.getElementById('v21Suggestions');if(!t?.schedule?.length){el.textContent='일정부터 생성하세요.';return}let reports=[];for(let day of t.schedule){let events=day.items.filter(x=>x.category!=='warning').slice().sort((a,b)=>String(a.time).localeCompare(String(b.time))),suggestions=[];for(let i=0;i<events.length;i++){let x=events[i],at=v20Minutes(x.time);if(at===null)continue;let prior=events[i-1],prevAt=prior&&v20Minutes(prior.time),prevEnd=prevAt===null?null:prevAt+(Number(prior.duration)||0);let road=prior?v20RoadLeg(t,day.date,prior.title,x.title):null;let arrival=prevEnd===null?null:prevEnd+(road||0);if(v21Anchor(x)&&arrival!==null&&arrival>at){let gap=arrival-at;let candidates=events.slice(0,i).filter(y=>y.category==='tourism'&&v20Minutes(y.time)!==null);let last=candidates[candidates.length-1];suggestions.push({type:'conflict',msg:`${x.time} ${x.title}: 직전 일정 종료${road===null?'(이동시간 미확인)':' 및 도로 이동'} 기준 ${gap}분 초과`,tip:last?`제안: ${last.title} 방문을 예약 이후로 이동하거나 ${gap}분 이상 단축 검토`:'제안: 이전 일정 출발시간을 앞당기거나 해당 구간 이동시간 확인'});}if(road===null&&prior&&v20IsStop(prior)&&v20IsStop(x))suggestions.push({type:'unknown',msg:`${prior.title} → ${x.title}: 도로 이동시간 미확인`,tip:'경로 조회 후 다시 검토'});}if(day.date===t.end){let goal=v20Minutes(t.arrive),home=events.find(x=>x.category==='move'&&/귀가 도착|도착 목표|탕정 도착/.test(x.title));if(goal!==null&&home&&v20Minutes(home.time)>goal)suggestions.push({type:'home',msg:`귀가 목표 ${t.arrive}보다 일정상 도착시간이 늦음`,tip:'마지막 관광지를 줄이거나 귀가 출발을 앞당기는 방안을 검토'});}let hotels=events.filter(x=>x.category==='hotel');if(hotels.length)suggestions.push({type:'hotel',msg:'숙소 일정 '+hotels.map(x=>x.time+' '+x.title).join(', '),tip:'숙소 체크인 시각은 변경하지 않았습니다.'});reports.push({date:day.date,suggestions});}t.v21Suggestions={at:new Date().toISOString(),reports};save();el.innerHTML='<div class="notice"><b>✨ v21 일정 해결안 (원본 일정 유지)</b>'+reports.map(r=>'<div style="margin-top:10px"><b>'+esc(r.date)+'</b>'+(r.suggestions.length?r.suggestions.map(s=>'<div style="margin:7px 0">'+(s.type==='conflict'?'⚠️ ':s.type==='unknown'?'🚗 ':'📌 ')+esc(s.msg)+'<div class="hint">'+esc(s.tip)+'</div></div>').join(''):'<div>확인된 충돌 없음</div>')+'</div>').join('')+'<p class="hint">제안만 생성합니다. 관광지 방문 순서, 예약, 숙소, 귀가 시간은 자동으로 변경하지 않습니다. 미확인 도로 구간은 0분으로 확정하지 않습니다.</p></div>'}
+
+
+function mealRouteContext(day,meal){
+ const ordered=day.items.slice().sort((a,b)=>a.time.localeCompare(b.time));
+ const mealItem=ordered.find(x=>x.category==='restaurant'&&x.meal===meal);
+ if(!mealItem)return null;
+ const at=ordered.indexOf(mealItem);
+ const stops=ordered.filter(x=>x.category==='tourism'||x.category==='fixed');
+ let before=ordered.slice(0,at).reverse().find(x=>x.category==='tourism'||x.category==='fixed');
+ let after=ordered.slice(at+1).find(x=>x.category==='tourism'||x.category==='fixed');
+ // 고정 예약은 실제 관광지와 중복될 수 있으므로 같은 장소의 중복은 무시
+ return {before:before?.title||'',after:after?.title||'',time:mealItem.time};
+}
+function mealRange(key){return Number(trip().mealRange?.[key]??20)}
+function mealLimit(key){return Number(trip().mealLimit?.[key]??4)}
+function changeMealFilter(key,kind,value){let t=trip();t[kind]=t[kind]||{};t[kind][key]=Number(value);save();renderSchedule()}
+function classifyCuisine(p){
+ const n=(p.name||'')+' '+(p.kind||'')+' '+(p.note||'');
+ if(/일식|초밥|스시|돈카츠|돈까스|우동|라멘|소바|일본/.test(n))return '일식';
+ if(/중식|중국|짜장|짬뽕|탕수육|마라/.test(n))return '중식';
+ if(/양식|파스타|피자|스테이크|브런치|버거|이탈리/.test(n))return '양식';
+ if(/한식|국밥|갈비|불고기|백반|찌개|삼겹|한정식|냉면|칼국수/.test(n))return '한식';
+ return null;
+}
+function allRestaurantCandidates(day,meal,cuisine){
+ const t=trip(),old=[];try{old.push(...(mealCandidates(day,cuisine,meal)||[]))}catch(e){}
+ const pool=[...old,...FOOD_POOL.filter(p=>p.cuisine===cuisine&&p.meal?.includes(meal))];
+ for(const p of [...(t.searchHistory?.restaurant||[]),...(t.places||[]).filter(p=>p.category==='restaurant')]){
+  if(classifyCuisine(p)!==cuisine)continue;
+  pool.push({...p,cuisine,meal:['breakfast','lunch','dinner'],note:p.kind||'온라인 검색 후보 · 영업 확인 필요'});
+ }
+ const uniq=new Map();for(const p of pool){const k=locationKey(p.name);if(!uniq.has(k))uniq.set(k,p)}return [...uniq.values()];
+}
+function mealCandidateV25(day,meal,cuisine){
+ const t=trip(),key=day.date+'_'+meal,cached=t.mealDetours?.[key]||{},max=mealRange(key);
+ return allRestaurantCandidates(day,meal,cuisine).map(p=>({...p,detour:cached[normRestaurant(p.name)]}))
+ .filter(p=>p.detour?.extraMin==null||p.detour.extraMin<=max)
+ .sort((a,b)=>a.detour?.extraMin!=null&&b.detour?.extraMin!=null?a.detour.extraMin-b.detour.extraMin:a.detour?.extraMin!=null?-1:b.detour?.extraMin!=null?1:0)
+ .slice(0,mealLimit(key));
+}
+
+function v25MealHtml(day,meal){
+ let t=trip(),key=day.date+'_'+meal,selected=t.meals?.[key],c=t.cuisineTabs?.[key]||'한식',ctx=mealRouteContext(day,meal);
+ if(!ctx)return '';
+ let candidates=[];try{candidates=mealCandidateV25(day,meal,c)}catch(e){console.warn(e)}
+ return `<div class="v25meal" id="inline-${key}">
+ <div class="v25meal-title">${meal==='lunch'?'🍚 점심':meal==='breakfast'?'🥐 아침':'🍽️ 저녁'} · ${esc(ctx.time)} ${selected?'· ✓ '+esc(selected.name):''}</div>
+ <div class="v25filters"><label>경로 이탈 허용<select onchange="changeMealFilter('${key}','mealRange',this.value)">${[10,20,30,45,60,999].map(n=>`<option value="${n}" ${mealRange(key)===n?'selected':''}>${n===999?'제한 없음':n+'분'}</option>`).join('')}</select></label>
+ <label>추천 개수<select onchange="changeMealFilter('${key}','mealLimit',this.value)">${[2,4,6,10].map(n=>`<option value="${n}" ${mealLimit(key)===n?'selected':''}>${n}개</option>`).join('')}</select></label></div>
+ <div class="cuisines">${['한식','일식','중식','양식'].map(k=>`<button class="${c===k?'':'outline'} small" onclick="v25Cuisine('${key}','${k}')">${k}</button>`).join('')}</div>
+ <div class="v25route">기준 동선: ${esc(ctx.before||((day.date===t.start)?t.origin:'앞 관광지 미확인'))} → 식당 → ${esc(ctx.after||'다음 관광지 미확인')}</div>
+ <button class="outline small" onclick="v25CheckRoutes('${day.date}','${meal}')">🚗 경로 기준 식당 조회</button>
+ <div id="v25status-${key}" class="v25status">${esc(t.mealDetourStatus?.[key]||'조회 전 · 좌표 확인 후 도로 경유시간 계산 가능')}</div>
+ ${candidates.map((p,i)=>`<div class="v25venue"><b>${esc(p.name)}</b><div class="v25muted">${esc(p.note||'')} · ${validCoords(p)||validCoords(coordCache()[locationKey(p.name)])?'📍 좌표 저장':'📍 좌표 확인 필요'} · ${p.detour?.extraMin!=null?`경로 추가 ${p.detour.extraMin}분 · 식당 경유 ${p.detour.viaMin}분`:p.detour?.viaMin!=null?'도로 이동 '+p.detour.viaMin+'분 (경로 이탈시간 미확인)':'도로 이동시간 미확인'}</div><div class="v25venue-actions"><a href="${nav(p.name+' '+t.dest)}" target="_blank" rel="noopener">지도·영업 확인</a><button class="outline small" onclick="findRestaurantCoordsV49(decodeURIComponent('${encodeURIComponent(p.name)}'))">📍 좌표 검색·선택</button><button class="small ${selected?.name===p.name?'outline':''}" onclick="v25Pick('${day.date}','${meal}','${c}',${i})">${selected?.name===p.name?'✓ 선택됨':'이 식당 선택'}</button></div></div>`).join('')||'<div class="v25muted">해당 조건의 후보가 없습니다. 이동시간 범위를 늘려보세요.</div>'}
+ </div>`;
+}
+let restaurantGeoResultsV49=[];
+let restaurantGeoNameV50='';
+function restaurantSearchDialogV50(){
+ let div=document.getElementById('restaurantGeoDialogV49');
+ if(!div){div=document.createElement('div');div.id='restaurantGeoDialogV49';div.className='card';div.style.cssText='position:fixed;inset:5% 3%;z-index:9999;overflow:auto;background:white;box-shadow:0 0 0 100vmax #0008;padding:18px';document.body.appendChild(div)}
+ div.innerHTML=`<div class="row"><h3>📍 식당 주소 검색</h3><button class="outline" onclick="document.getElementById('restaurantGeoDialogV49').remove()">닫기</button></div>
+ <p class="hint">식당 이름 또는 도로명주소를 검색하고, 결과의 주소를 눌러 선택하세요. 위도·경도 입력은 필요 없습니다.</p>
+ <label>검색어<input id="restaurantSearchInputV50" value="${esc(restaurantGeoNameV50)}" placeholder="식당 이름 또는 도로명주소" style="width:100%;margin:8px 0;padding:12px;border:1px solid #c9dce3;border-radius:10px"></label>
+ <button onclick="searchRestaurantAddressV50()">🔎 주소 검색</button><p id="restaurantSearchStatusV50" class="hint"></p><div id="restaurantSearchResultsV50"></div>`;
+}
+async function findRestaurantCoordsV49(name){
+ restaurantGeoNameV50=String(name||'').trim();if(!restaurantGeoNameV50)return;
+ restaurantSearchDialogV50();await searchRestaurantAddressV50();
+}
+async function searchRestaurantAddressV50(){
+ const t=trip(),input=document.getElementById('restaurantSearchInputV50');
+ const q=input?.value.trim();if(!q)return;
+ const status=document.getElementById('restaurantSearchStatusV50'),box=document.getElementById('restaurantSearchResultsV50');
+ status.textContent='주소 검색 중…';box.innerHTML='';
+ const queries=[q,q+' '+(t.dest||''),q+' 대한민국'];const found=new Map();let failure='';
+ for(const query of [...new Set(queries)]){
+  try{
+   const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),6500);
+   let r;try{r=await fetch('/api/geocode?format=json&addressdetails=1&limit=8&countrycodes=kr&q='+encodeURIComponent(query),{signal:ctl.signal,headers:{Accept:'application/json'}})}finally{clearTimeout(timer)}
+   if(!r.ok){failure='검색 서버 오류 '+r.status;continue}
+   for(const x of await r.json())if(Number.isFinite(+x.lat)&&Number.isFinite(+x.lon))found.set(String(x.place_id),{name:restaurantGeoNameV50,address:x.display_name,lat:+x.lat,lon:+x.lon});
+   if(found.size>=5)break;
+  }catch(e){failure=e.message}
+ }
+ restaurantGeoResultsV49=[...found.values()];
+ status.textContent=restaurantGeoResultsV49.length?`검색 결과 ${restaurantGeoResultsV49.length}건 · 정확한 주소를 선택하세요.`:'검색 결과가 없습니다. 식당 이름 대신 도로명주소나 건물 주소를 검색해 보세요.'+(failure?' ('+failure+')':'');
+ box.innerHTML=restaurantGeoResultsV49.map((p,i)=>`<div class="line" style="padding:12px 0;border-bottom:1px solid #dce7e9"><div style="font-weight:700;margin-bottom:8px">${esc(p.address)}</div><button class="small" onclick="saveRestaurantCoordsV49(${i})">✓ 이 주소 선택</button></div>`).join('');
+}
+function persistRestaurantCoordsV49(p){
+ const t=trip(),key=locationKey(p.name);coordCache()[key]={name:p.name,lat:p.lat,lon:p.lon,address:p.address,verified:true};
+ t.restaurantPlaces=t.restaurantPlaces||[];t.restaurantPlaces=t.restaurantPlaces.filter(x=>locationKey(x.name)!==key);t.restaurantPlaces.push({...p,category:'restaurant'});
+ for(const m of Object.values(t.meals||{}))if(locationKey(m.name)===key){m.lat=p.lat;m.lon=p.lon}
+ save();document.getElementById('restaurantGeoDialogV49')?.remove();renderSchedule();
+}
+function saveRestaurantCoordsV49(i){const p=restaurantGeoResultsV49[i];if(p)persistRestaurantCoordsV49(p)}
+function manualRestaurantCoordsV49(encoded){
+ const name=decodeURIComponent(encoded),latText=prompt('위도 입력'),lonText=prompt('경도 입력');if(latText===null||lonText===null)return;
+ const lat=Number(latText),lon=Number(lonText);
+ if(!latText.trim()||!lonText.trim()||!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180){alert('좌표를 확인하세요.');return}
+ persistRestaurantCoordsV49({name,lat,lon,address:'사용자 확인 좌표'});
+}
+function v25Cuisine(key,c){let t=trip();t.cuisineTabs=t.cuisineTabs||{};t.cuisineTabs[key]=c;save();renderSchedule()}
+async function v25Pick(date,meal,c,i){
+ const t=trip(),day=t.schedule.find(d=>d.date===date),p=mealCandidateV25(day,meal,c)[i];if(!p)return;
+ t.meals=t.meals||{};
+ const cached=coordCache()[locationKey(p.name)];
+ t.meals[date+'_'+meal]={name:p.name,cuisine:p.cuisine,lat:p.lat??cached?.lat,lon:p.lon??cached?.lon};
+ const item=day.items.find(x=>x.category==='restaurant'&&x.meal===meal);
+ if(item)item.title=p.name;
+ save();renderSchedule();
+ // 식당 선택 즉시 해당 날짜 전체 이동·체류시간을 재계산
+ try{
+  const firstDay=date===t.start;
+  const result=await recalculateDayV37(day,t,firstDay);
+  t.routeCalculation={date:new Date().toISOString(),verified:result.verified,unverified:result.unverified,warnings:result.warnings};
+  save();renderSchedule();
+ }catch(e){console.warn('식당 선택 후 재계산 실패',e);alert('식당은 저장했습니다. 이동시간 재계산에 실패했으니 다시 계산 버튼을 눌러 주세요.')}
+}
+function validCoords(p){return p&&p.lat!=null&&p.lon!=null&&Number.isFinite(Number(p.lat))&&Number.isFinite(Number(p.lon))&&Math.abs(Number(p.lat))<=90&&Math.abs(Number(p.lon))<=180}
+function coordCache(){const t=trip();t.coordCache=t.coordCache||{};return t.coordCache}
+function locationKey(name){return String(name||'').replace(/^📌\s*/,'').replace(/^출발\s*·\s*/,'').trim().replace(/\s+/g,' ').toLowerCase()}
+async function resolveLocation(name,opts={}){
+ const t=trip(),key=locationKey(name),cache=coordCache();if(!key)return null;
+ const stored=cache[key];if(validCoords(stored))return [+stored.lon,+stored.lat];
+ const pool=[...(t.places||[]),...(t.searchHistory?.tourism||[]),...(t.searchHistory?.restaurant||[]),...(t.restaurantPlaces||[])];
+ const match=pool.find(p=>locationKey(p.name)===key&&validCoords(p));
+ if(match){cache[key]={lat:+match.lat,lon:+match.lon,name:match.name,verified:true};save();return [+match.lon,+match.lat]}
+ const queries=[String(name).replace(/^📌\s*/,''),String(name)+' '+(t.dest||'')];
+ if(opts.origin)queries.push(String(name)+' 대한민국');
+ for(const q of [...new Set(queries)]){
+  try{
+   const u='/api/geocode?format=json&limit=3&countrycodes=kr&q='+encodeURIComponent(q);
+   const r=await fetch(u,{headers:{'Accept':'application/json'}});if(!r.ok)continue;
+   const found=await r.json();const pick=found.find(x=>x.lat!=null&&x.lon!=null);
+   if(!pick)continue;
+   const c={lat:+pick.lat,lon:+pick.lon,name:String(name),address:pick.display_name,verified:true};
+   cache[key]=c;
+   for(const p of pool)if(locationKey(p.name)===key&&!validCoords(p)){p.lat=c.lat;p.lon=c.lon;p.coordStatus='verified'}
+   save();return [c.lon,c.lat];
+  }catch(e){console.warn('좌표 검색 실패',q,e)}
+ }
+ cache[key]={name:String(name),coordStatus:'unverified'};save();return null;
+}
+async function routeCoords(name,t){return resolveLocation(name,{origin:locationKey(name)===locationKey(t.origin)})}
+async function verifyTripCoords(){
+ const t=trip(),button=document.getElementById('verifyCoordsBtn'),status=document.getElementById('coordVerifyStatus');
+ if(button)button.disabled=true;
+ const pool=[...(t.places||[]),...(t.searchHistory?.tourism||[])];let ok=0,fail=0;
+ for(let i=0;i<pool.length;i++){
+  const p=pool[i];if(status)status.textContent=`좌표 확인 ${i+1}/${pool.length} · 성공 ${ok} · 미확인 ${fail}`;
+  if(validCoords(p)){coordCache()[locationKey(p.name)]={lat:+p.lat,lon:+p.lon,verified:true};ok++;continue}
+  const c=await resolveLocation(p.name);if(c)ok++;else fail++;
+  if(i<pool.length-1)await new Promise(r=>setTimeout(r,1100));
+ }
+ save();if(status)status.textContent=`좌표 확인 완료 · ${ok}곳 확인 · ${fail}곳 미확인`;if(button)button.disabled=false;renderChosen();
+}
+
+async function v25CheckRoutes(date,meal){
+ const t=trip(),day=t.schedule.find(d=>d.date===date),key=date+'_'+meal,ctx=mealRouteContext(day,meal),status=document.getElementById('v25status-'+key);
+ if(!ctx||!status)return;
+ const cuisine=t.cuisineTabs?.[key]||'한식';
+ const candidates=allRestaurantCandidates(day,meal,cuisine);
+ if(!candidates.length){status.textContent='이 음식 종류의 등록 후보가 없습니다. 다른 종류를 선택해 주세요.';return}
+ status.textContent='도로 경로 조회 중… (모바일 환경에서 지도 서버 연결이 제한될 수 있습니다)';
+ const before=ctx.before||((day.date===t.start)?t.origin:'');
+ const after=ctx.after||'';
+ let a=null,b=null;
+ try{if(before)a=await routeCoords(before,t);if(after)b=await routeCoords(after,t)}catch(e){}
+ if(!a&&!b){status.textContent='출발지·관광지 좌표를 확인하지 못했습니다. 식당 후보는 아래에서 바로 선택할 수 있습니다.';return}
+ t.mealDetours=t.mealDetours||{};t.mealDetours[key]=t.mealDetours[key]||{};
+ let direct=null;
+ if(a&&b){try{direct=await roadBetween(a,b)}catch(e){}}
+ let ok=0;
+ for(const p of candidates.slice(0,Math.max(10,mealLimit(key)))){
+   try{
+     const c=await routeCoords(p.name,t);if(!c)continue;
+     const r1=a?await roadBetween(a,c):null,r2=b?await roadBetween(c,b):null;
+     if((a&&!r1)||(b&&!r2))continue;
+     const via=(r1?.min||0)+(r2?.min||0);
+     const extra=direct?Math.max(0,via-direct.min):null;
+     t.mealDetours[key][normRestaurant(p.name)]={viaMin:via,extraMin:extra,oneWay:!direct};ok++;
+   }catch(e){console.warn('식당 경로 조회 실패',p.name,e)}
+ }
+ t.mealDetourStatus=t.mealDetourStatus||{};
+ t.mealDetourStatus[key]=ok?`도로 경로 ${ok}곳 확인 · ${direct?'기존 경로 대비 추가시간':'식당 경유 이동시간'} 표시 · 실시간 교통 미반영`:'도로 경로를 확인하지 못했습니다. 후보 식당은 그대로 선택할 수 있습니다.';
+ save();renderSchedule();
+}
+
+function scheduleEditorClose(){document.getElementById('scheduleEditor')?.remove()}
+function scheduleEditorOpen(html){scheduleEditorClose();const el=document.createElement('div');el.id='scheduleEditor';el.className='schedule-modal';el.innerHTML=`<div class="schedule-dialog"><div class="schedule-dialog-head"><b>일정 편집</b><button class="outline small" onclick="scheduleEditorClose()">닫기 ✕</button></div>${html}</div>`;document.body.appendChild(el)}
+function editScheduleItem(date,index){
+ const t=trip(),day=t.schedule.find(x=>x.date===date),item=day?.items[index];if(!item)return;
+ const options=t.schedule.map(d=>`<option value="${esc(d.date)}" ${d.date===date?'selected':''}>${esc(d.date)}</option>`).join('');
+ scheduleEditorOpen(`<p class="schedule-place-name">${esc(item.title)}</p><label>방문 날짜<select id="scheduleEditDate">${options}</select></label><label>방문 시간<input type="time" id="scheduleEditTime" value="${esc(item.time||'09:00')}"></label><label>체류 시간(분)<input type="number" id="scheduleEditDuration" min="5" max="720" step="5" value="${Number(item.duration)||60}"></label><button class="schedule-save" onclick="saveScheduleEdit('${date}',${index})">변경 저장</button>`);
+}
+function saveScheduleEdit(date,index){const t=trip(),from=t.schedule.find(x=>x.date===date),item=from?.items[index];if(!item)return;const nextDate=document.getElementById('scheduleEditDate').value,time=document.getElementById('scheduleEditTime').value,to=t.schedule.find(x=>x.date===nextDate);if(!to||!time){alert('날짜와 시간을 확인하세요.');return}if(nextDate!==date){from.items.splice(index,1);to.items.push(item)}item.time=time;const duration=Number(document.getElementById('scheduleEditDuration')?.value);if(!Number.isFinite(duration)||duration<5||duration>720){alert('체류 시간은 5~720분으로 입력하세요.');return}item.duration=duration;save();scheduleEditorClose();activeItineraryDay=nextDate;renderSchedule()}
+function deleteScheduleItem(date,index){let day=trip().schedule.find(x=>x.date===date),item=day?.items[index];if(!item)return;if(!confirm('「'+item.title+'」 일정을 삭제할까요?'))return;day.items.splice(index,1);save();renderSchedule()}
+function addScheduleItem(date){
+ const t=trip(),used=new Set(t.schedule.flatMap(d=>d.items.map(x=>x.placeId||x.title)));
+ const selected=(t.places||[]).filter(p=>p.category!=='restaurant');
+ const history=t.searchHistory?.tourism||[];
+ const base=/여수/.test(t.dest||'')?curatedPlaces('tourism'):[];
+ const map=new Map();for(const p of [...base,...history,...selected])map.set(p.id||p.name,p);
+ t.addablePlaces=[...map.values()];
+ if(!t.addablePlaces.length){alert('먼저 관광지를 검색해 주세요.');return}
+ const list=t.addablePlaces.map((p,i)=>`<label class="schedule-choice"><input type="radio" name="schedulePlace" value="${i}"><span>${esc(p.name)}${used.has(p.id||p.name)?' <small>· 일정에 있음</small>':''}${selected.some(x=>x.id===p.id)?' <small>· 선택됨</small>':''}</span></label>`).join('');
+ scheduleEditorOpen(`<p class="schedule-hint">기존 선택 장소와 검색한 관광지 전체에서 추가할 수 있습니다.</p><input id="schedulePlaceSearch" placeholder="관광지 검색" oninput="filterSchedulePlaces(this.value)"><div class="schedule-choices" id="schedulePlaceChoices">${list}</div><label>방문 날짜<select id="scheduleAddDate">${t.schedule.map(d=>`<option value="${esc(d.date)}" ${d.date===date?'selected':''}>${esc(d.date)}</option>`).join('')}</select></label><label>방문 시간<input type="time" id="scheduleAddTime" value="14:00"></label><button class="schedule-save" onclick="saveScheduleAdd()">일정에 추가</button>`);
+}
+function filterSchedulePlaces(q){document.querySelectorAll('#schedulePlaceChoices .schedule-choice').forEach(el=>el.style.display=el.textContent.toLowerCase().includes(q.trim().toLowerCase())?'':'none')}
+function saveScheduleAdd(){const t=trip(),selected=document.querySelector('input[name="schedulePlace"]:checked');if(!selected){alert('방문 장소를 선택하세요.');return}const p=(t.addablePlaces||[])[Number(selected.value)],date=document.getElementById('scheduleAddDate').value,time=document.getElementById('scheduleAddTime').value,day=t.schedule.find(d=>d.date===date);if(!p||!day||!time)return;day.items.push({title:p.name,time,category:'tourism',duration:60,placeId:p.id});if(!(t.places||[]).some(x=>x.id===p.id)){t.places=t.places||[];t.places.push(p)}save();scheduleEditorClose();activeItineraryDay=date;renderSchedule();alert('일정을 추가했습니다. 이동시간과 뒤 일정의 충돌 여부를 다시 계산해야 합니다.')}
+function normalizeMealItems(day){
+ const items=day.items||[];
+ for(const x of items){
+   if(x.category==='restaurant'&&!x.meal){
+     x.meal=/저녁|석식/.test(x.title)?'dinner':/아침|조식/.test(x.title)?'breakfast':'lunch';
+   }
+   if(x.meal&&!x.category)x.category='restaurant';
+   if(!x.meal&&/^(점심|저녁|조식|아침)(?:\\s|·|$)/.test(x.title||'')){
+     x.category='restaurant';
+     x.meal=/저녁/.test(x.title)?'dinner':/조식|아침/.test(x.title)?'breakfast':'lunch';
+   }
+ }
+}
+function safeMealHtml(day,meal){try{return v25MealHtml(day,meal)}catch(e){console.warn(e);return '<div class="v25muted">식당 추천을 불러오지 못했습니다.</div>'}}
+let activeItineraryDay=null;
+function showItinerary(){
+ const t=trip();if(!t)return;
+ if(!t.schedule?.length){alert('방문 장소를 선택하고 일정 만들기를 눌러 주세요.');return}
+ document.getElementById('itineraryTitle').textContent=t.name||'가족 여행';
+ document.getElementById('itineraryInfo').textContent=`${t.start} ~ ${t.end} · ${t.origin||''} → ${t.dest||''}`;
+ if(!t.schedule.some(d=>d.date===activeItineraryDay))activeItineraryDay=t.schedule[0].date;
+ tab('itinerary');renderSchedule();window.scrollTo({top:0,behavior:'smooth'});
+ // 이전 버전에서 저장된 시간표는 이동 구간이 누락될 수 있으므로 최초 열람 시 한 번 다시 계산한다.
+ const signature=(t.schedule||[]).map(d=>d.date+':'+d.items.filter(x=>x.category!=='travel').map(x=>x.category+'|'+x.title+'|'+x.duration).join(';')).join('~');
+ if(t.v47CalculatedSignature!==signature){
+   const note=document.getElementById('v47RecalcNote');if(note)note.textContent='이전 일정의 이동 구간을 확인하고 있습니다…';
+   setTimeout(async()=>{
+    try{
+      const results=[];
+      for(let i=0;i<t.schedule.length;i++)results.push(await recalculateDayV37(t.schedule[i],t,i===0));
+      t.routeCalculation={date:new Date().toISOString(),verified:results.reduce((n,r)=>n+r.verified,0),unverified:results.reduce((n,r)=>n+r.unverified,0),warnings:results.flatMap(r=>r.warnings)};
+      t.v47CalculatedSignature=(t.schedule||[]).map(d=>d.date+':'+d.items.filter(x=>x.category!=='travel').map(x=>x.category+'|'+x.title+'|'+x.duration).join(';')).join('~');
+      save();renderSchedule();
+    }catch(e){console.warn('기존 일정 재계산 실패',e);if(note)note.textContent='자동 재계산 실패 · 다시 계산 버튼을 눌러 주세요.'}
+   },80);
+ }
+
+}
+function switchItineraryDay(date){activeItineraryDay=date;renderSchedule()}
+function renderSchedule(){
+ const t=trip(),el=document.getElementById('schedule'),tabs=document.getElementById('itineraryDays');
+ if(!t||!el)return;
+ const days=t.schedule||[];days.forEach(normalizeMealItems);
+ if(days.length&&!days.some(d=>d.date===activeItineraryDay))activeItineraryDay=days[0].date;
+ if(tabs)tabs.innerHTML=days.map(d=>{const dt=new Date(d.date+'T12:00:00');const dow=['일','월','화','수','목','금','토'][dt.getDay()];return `<button class="${activeItineraryDay===d.date?'active':''}" onclick="switchItineraryDay('${d.date}')">${Number(d.date.slice(-2))}일 ${dow}</button>`}).join('');
+ el.innerHTML=days.filter(d=>d.date===activeItineraryDay).map((d,di)=>{
+   const items=(d.items||[]).slice();
+   const subtitle=[t.hotels?('숙소: '+t.hotels):'',t.fixed?.some(f=>f.date===d.date)?'예약 일정 포함':''].filter(Boolean).join(' · ');
+   const events=items.map(x=>{
+     const index=d.items.indexOf(x),isMeal=!!x.meal;
+     const meal=isMeal?safeMealHtml(d,x.meal):'';
+     const duration=x.category==='travel'?'':x.duration&&!isMeal?`<p>체류 약 ${x.duration}분</p>`:'';
+     const link=x.category==='tourism'||x.category==='fixed'||x.category==='hotel'?`<div class="actions"><a href="${nav(x.title+' '+t.dest)}" target="_blank" rel="noopener">🧭 지도</a></div>`:'';
+     return `<div class="event"><div class="time">${esc(x.time)}${x.timeProvisional?'<small style="display:block;font-size:10px;color:#9a641e">임시</small>':''}</div><div class="schedule-title-row"><strong>${isMeal?esc(x.title):esc(x.title)}</strong><div class="schedule-icons">${x.category==='travel'?'':`<button title="날짜·시간·체류 수정" aria-label="날짜·시간 수정" onclick="editScheduleItem('${d.date}',${index})">✎</button><button title="일정 삭제" aria-label="일정 삭제" onclick="deleteScheduleItem('${d.date}',${index})">✕</button>${(['tourism','restaurant','hotel'].includes(x.category))?`<button title="앞으로" aria-label="앞으로" onclick="moveVisit('${d.date}',${index},-1)">↑</button><button title="뒤로" aria-label="뒤로" onclick="moveVisit('${d.date}',${index},1)">↓</button>`:''}`}</div></div>${duration}${link}${meal}</div>`;
+   }).join('');
+   return `<section class="card v7card"><h2 class="heading">${days.findIndex(z=>z.date===d.date)+1}일 차 · ${esc(t.dest||'여행')} 일정 <button class="outline small" id="recalcV38" onclick="recalcExistingV38()">🚗 이동·체류시간 다시 계산</button> <button class="outline small" onclick="syncHotels()">🏨 숙소 일정 반영</button> <button class="outline small" onclick="addScheduleItem('${d.date}')">+ 일정 추가</button></h2><div class="sub">${esc(d.date)}${subtitle?' · '+esc(subtitle):''}</div><div id="v47RecalcNote" class="hint"></div>${d.routeWarnings?.length?`<details class="notice"><summary>⚠️ 이동시간 미확인·예약 충돌 ${d.routeWarnings.length}건</summary>${d.routeWarnings.map(w=>`<p>${esc(w)}</p>`).join('')}</details>`:''}<div class="timeline">${events}</div></section>`;
+ }).join('')||'<div class="card">방문 장소를 선택한 뒤 일정을 만들어 주세요.</div>';
+}
+
+function download(filename,content,mime){let a=document.createElement('a'),url=URL.createObjectURL(new Blob([content],{type:mime}));a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500)}function backup(){download('travel_planner_backup.json',JSON.stringify(data,null,2),'application/json')}async function restoreFile(e){try{let j=JSON.parse(await e.target.files[0].text());if(!Array.isArray(j.trips))throw Error('형식 오류');if(!confirm('현재 저장된 여행 목록을 백업 파일로 교체할까요?'))return;data=j;save();renderTrips();alert('불러왔습니다')}catch(err){alert('백업 파일을 읽지 못했습니다: '+err.message)}}function exportCsv(){let t=trip(),rows=[['이름','구분','세부종류','위도','경도'],...t.places.map(p=>[p.name,p.category,p.kind,p.lat||'',p.lon||''])];download('travel_places.csv','\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\r\n'),'text/csv;charset=utf-8')}
+function exportHtml(){let t=trip();let sections=(t.schedule||[]).map(d=>`<h2>${esc(d.date)}</h2>`+d.items.map(x=>`<article><b>${esc(x.time)}</b> ${esc(x.title)} <a target="_blank" href="${nav(x.title+' '+t.dest)}">지도</a></article>`).join('')).join('');download('travel_schedule.html',`<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(t.name)}</title><style>body{font-family:system-ui;max-width:640px;margin:auto;padding:20px;background:#f2f7fa;color:#193d53}h1{color:#146d82}article{padding:14px;margin:8px 0;background:white;border-radius:12px}a{color:#16819a}</style><h1>${esc(t.name)}</h1><p>${esc(t.start)} ~ ${esc(t.end)}</p>${sections}`,'text/html;charset=utf-8')}
+
+
+function updateWeights(){let t=trip();if(!t)return;t.recommendWeights={road:+document.getElementById('wRoad').value,taste:+document.getElementById('wTaste').value,lists:+document.getElementById('wLists').value};for(let k of ['Road','Taste','Lists'])document.getElementById('w'+k+'Label').textContent=document.getElementById('w'+k).value;save();renderMealRecommendations()}
+function syncWeights(){let w=trip()?.recommendWeights||{road:50,taste:70,lists:40};for(let k of ['Road','Taste','Lists']){let el=document.getElementById('w'+k);if(el){el.value=w[k.toLowerCase()];document.getElementById('w'+k+'Label').textContent=el.value}}}
+async function loadRecommendationMap(){let t=trip(),el=document.getElementById('recommendationMap');if(!t)return;el.textContent='장소 위치 확인 중…';let places=[...(t.places||[]).filter(p=>p.category!=='restaurant').map(p=>({name:p.name,type:'tourism',lat:p.lat,lon:p.lon})),...Object.values(t.meals||{}).filter(x=>x?.name).map(x=>({name:x.name,type:'restaurant'}))];let seen=new Set();places=places.filter(p=>{if(seen.has(p.name))return false;seen.add(p.name);return true});t.mapCoords=t.mapCoords||{};let rows=[];for(let p of places){let c=Number.isFinite(p.lat)&&Number.isFinite(p.lon)?{lat:p.lat,lon:p.lon}:t.mapCoords[p.name];if(!c){try{let url='/api/geocode?format=json&limit=1&q='+encodeURIComponent(p.name+' '+t.dest+' 대한민국');let r=await fetch(url,{headers:{'Accept-Language':'ko'}});if(r.ok){let a=await r.json();if(a.length)c={lat:+a[0].lat,lon:+a[0].lon};if(c)t.mapCoords[p.name]=c}}catch(e){} }if(c)rows.push({...p,...c})}save();prepareRouteComparison();if(!rows.length){el.textContent='좌표를 확인하지 못했습니다. 온라인 연결 또는 장소 이름을 확인하세요.';return}let minLat=Math.min(...rows.map(x=>x.lat)),maxLat=Math.max(...rows.map(x=>x.lat)),minLon=Math.min(...rows.map(x=>x.lon)),maxLon=Math.max(...rows.map(x=>x.lon));let dx=Math.max(.01,maxLon-minLon),dy=Math.max(.01,maxLat-minLat);let dots=rows.map((p,i)=>{let x=25+310*(p.lon-minLon)/dx,y=235-210*(p.lat-minLat)/dy;return `<g><circle cx="${x}" cy="${y}" r="11" fill="${p.type==='restaurant'?'#d97735':'#157d94'}" stroke="white" stroke-width="2"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="10" font-weight="bold" fill="white">${i+1}</text></g>`}).join('');el.innerHTML=`<svg viewBox="0 0 360 260" role="img" aria-label="관광지와 식당 상대 위치" style="width:100%;border:1px solid #cbdce5;border-radius:12px;background:#edf5f8"><path d="M20 20 V240 H340" fill="none" stroke="#bdd3dc"/>${dots}</svg><div class="hint">🟦 관광지 · 🟧 식당</div>`+rows.map((p,i)=>`<div class="line"><b>${i+1}. ${esc(p.name)}</b> · ${p.type==='restaurant'?'식당':'관광지'} <a target="_blank" rel="noopener" href="${nav(p.name+' '+t.dest)}">네이버지도</a></div>`).join('')+(rows.length<places.length?`<p class="hint">${places.length-rows.length}곳은 위치 미확인으로 제외했습니다.</p>`:'')}
+function comparisonPlaces(){let t=trip();if(!t)return [];let all=[...(t.places||[]).filter(p=>p.category!=='restaurant').map(p=>({name:p.name,lat:p.lat,lon:p.lon})),...Object.values(t.meals||{}).filter(x=>x?.name).map(x=>({name:x.name}))];let names=new Set();return all.filter(x=>{if(names.has(x.name))return false;names.add(x.name);return true})}
+function prepareRouteComparison(){let places=comparisonPlaces();for(let id of ['compareFrom','compareTo']){let el=document.getElementById(id);if(!el)continue;let selected=el.value;el.innerHTML=places.map((p,i)=>`<option value="${i}">${esc(p.name)}</option>`).join('');if(selected&&+selected<places.length)el.value=selected;}let to=document.getElementById('compareTo');if(to&&places.length>1&&!to.value)to.value='1';let out=document.getElementById('routeCompareResult');if(out)out.textContent=places.length<2?'비교할 장소가 2곳 이상 필요합니다.':'장소를 선택하고 도로 이동 비교를 누르세요.'}
+async function comparisonCoord(p,t){if(Number.isFinite(p.lat)&&Number.isFinite(p.lon))return [p.lon,p.lat];t.mapCoords=t.mapCoords||{};let saved=t.mapCoords[p.name];if(saved&&Number.isFinite(saved.lat)&&Number.isFinite(saved.lon))return [saved.lon,saved.lat];let c=await geoName(p.name,t.dest);if(c)t.mapCoords[p.name]={lon:c[0],lat:c[1]};return c}
+async function compareSelectedRoute(){let t=trip(),out=document.getElementById('routeCompareResult'),places=comparisonPlaces(),a=places[+document.getElementById('compareFrom').value],b=places[+document.getElementById('compareTo').value];if(!a||!b||a.name===b.name){out.textContent='서로 다른 두 장소를 선택하세요.';return}out.textContent='좌표 및 도로 이동시간 조회 중…';try{let ca=await comparisonCoord(a,t),cb=await comparisonCoord(b,t);if(!ca||!cb)throw Error('장소 좌표를 찾지 못했습니다');let r=await roadBetween(ca,cb);if(!r)throw Error('도로 경로를 찾지 못했습니다');t.comparisonHistory=t.comparisonHistory||[];t.comparisonHistory.unshift({from:a.name,to:b.name,min:r.min,km:r.km,at:new Date().toISOString()});t.comparisonHistory=t.comparisonHistory.slice(0,10);save();out.innerHTML=`<b>${esc(a.name)} → ${esc(b.name)}</b><p>🚗 약 <b>${r.min}분</b> · ${r.km}km</p><p class="hint">무료 공개 도로 경로의 추정치 · 실시간 교통 미반영</p><a href="${nav(a.name+' '+b.name+' 길찾기')}" target="_blank" rel="noopener">네이버지도에서 확인 ↗</a>`}catch(e){out.textContent='조회 실패: '+e.message+' · 네이버지도에서 직접 확인해 주세요.'}}
+function optimizeReservations(){let t=trip(),el=document.getElementById('optimizationStatus');if(!t?.schedule?.length){el.textContent='일정부터 생성하세요.';return}let changed=0,removed=0,logs=[];for(let day of t.schedule){let fixed=(t.fixed||[]).filter(f=>f.date===day.date).sort((a,b)=>a.time.localeCompare(b.time));if(!fixed.length)continue;let items=day.items.filter(x=>x.category!=='warning');for(let f of fixed){let at=minutes(f.time),idx=items.findIndex(x=>x.category==='fixed'&&x.title.includes(f.title));if(idx<0){items.push({time:f.time,title:'📌 '+f.title,category:'fixed',duration:60});idx=items.length-1}let reserved=items[idx];reserved.time=f.time;let before=items.filter(x=>x!==reserved&&x.category==='tourism'&&minutes(x.time)<at);for(let x of before){let duration=x.duration||55,end=minutes(x.time)+duration;if(end>at-20){let after=at+(reserved.duration||60)+20;let conflict=items.some(y=>y!==x&&y!==reserved&&y.category==='fixed'&&minutes(y.time)>=after&&minutes(y.time)<after+duration+20);if(!conflict&&after+duration<=21*60){x.time=clock(after);changed++;logs.push(day.date+' '+x.title+' → '+x.time+'로 이동 (이동시간 별도 확인)')}else{x.title='⚠️ 일정 제외 검토 · '+x.title;removed++;logs.push(day.date+' 관광지 제외 검토: '+x.title)}}} }day.items=items.sort((a,b)=>a.time.localeCompare(b.time))}save();renderSchedule();el.innerHTML=`예약시간 유지 · 관광지 ${changed}건 시간 변경 · ${removed}건 제외 검토.<br>`+logs.map(x=>`<div>${esc(x)}</div>`).join('')+`<div>주의: 이 조정은 시간 겹침을 줄이는 보조 기능이며, 실제 도로 이동시간·숙소 체크인·귀가 목표까지 자동 보장하지 않습니다.</div>`}
+// 기존 여행은 첫 실행 시 한 번만 추가하며 사용자 저장 여행은 덮어쓰지 않습니다.
+const YEOSU_IMPORTED_TRIP = {"id":"yeosu-family-2026-12-25-27","name":"여수 가족여행 · 2026.12.25~27","origin":"충남 아산시 탕정면","dest":"여수","start":"2026-12-25","end":"2026-12-27","depart":"07:00","arrive":"16:00","vias":"고속도로 휴게소(귀가 중)","hotels":"12/25 벨메르 호텔 (예약 완료)\n12/26 히든베이 호텔 (예약 완료)","notes":"성인 2명·초등학생 2명. 해산물 비선호, 생선구이 가능. 고기·돈가스·면류 선호. 12/26 13:00 국립여수해양기상과학관 체험 예약 완료. 숙소 예약 완료. 호텔 식사 영업·예약은 별도 확인.","places":[{"id":"ys-aqua","name":"아쿠아플라넷 여수","category":"tourism","kind":"아쿠아리움 · 12/25 방문 계획"},{"id":"ys-cable","name":"여수 해상케이블카","category":"tourism","kind":"관광 · 12/25 방문 계획"},{"id":"ys-weather","name":"국립여수해양기상과학관","category":"tourism","kind":"체험 예약 · 12/26 13:00"},{"id":"ys-market","name":"여수 서시장","category":"tourism","kind":"시장 · 12/27 오전 방문 계획"}],"fixed":[{"id":"ys-fixed-weather","date":"2026-12-26","time":"13:00","title":"국립여수해양기상과학관 체험 (예약 완료)"}],"meals":{},"schedule":[{"date":"2026-12-25","items":[{"time":"07:00","title":"아산 탕정 출발","category":"move"},{"time":"11:00","title":"점심 식사 · 식당 선택 대기","category":"restaurant","duration":60,"meal":"lunch"},{"time":"12:20","title":"아쿠아플라넷 여수","category":"tourism","duration":160,"placeId":"ys-aqua"},{"time":"15:00","title":"간식·휴식","category":"other","duration":60},{"time":"16:00","title":"여수 해상케이블카","category":"tourism","duration":60,"placeId":"ys-cable"},{"time":"17:00","title":"벨메르 호텔 체크인 (예약 완료)","category":"hotel"},{"time":"17:30","title":"벨메르 마리나 드 리플 저녁 뷔페 (방문 계획 · 영업 확인)","category":"restaurant","duration":90,"meal":"dinner"}]},{"date":"2026-12-26","items":[{"time":"08:00","title":"아침 식사 · 벨메르 또는 주변","category":"restaurant","duration":60},{"time":"09:00","title":"해변 산책","category":"tourism","duration":90},{"time":"11:00","title":"벨메르 호텔 체크아웃","category":"hotel"},{"time":"11:20","title":"점심 식사 · 식당 선택 대기","category":"restaurant","duration":50,"meal":"lunch"},{"time":"12:35","title":"국립여수해양기상과학관 도착 · 접수","category":"move"},{"time":"13:00","title":"국립여수해양기상과학관 체험 (예약 완료)","category":"fixed","duration":60,"placeId":"ys-weather"},{"time":"14:00","title":"기상과학관 전시 관람","category":"tourism","duration":90,"placeId":"ys-weather"},{"time":"16:30","title":"히든베이 호텔 체크인 (예약 완료)","category":"hotel"},{"time":"18:00","title":"히든베이 호텔 저녁 식사 (형식·영업 확인)","category":"restaurant","duration":75,"meal":"dinner"}]},{"date":"2026-12-27","items":[{"time":"07:00","title":"아침 식사 · 호텔 또는 인근","category":"restaurant","duration":40},{"time":"07:40","title":"히든베이 호텔 체크아웃","category":"hotel"},{"time":"08:00","title":"여수 서시장 간식·구경 (일요일 오전 영업 확인)","category":"tourism","duration":60,"placeId":"ys-market"},{"time":"09:20","title":"여수 출발 · 귀가","category":"move"},{"time":"16:00","title":"아산 탕정 도착 목표","category":"move"}]}]};
+function importYeosuTrip(){
+ const marker='family_planner_yeosu_imported_v14';
+ if(localStorage.getItem(marker)==='1')return;
+ const match=data.trips.find(t=>t.id===YEOSU_IMPORTED_TRIP.id || (t.dest==='여수' && t.start==='2026-12-25' && t.end==='2026-12-27'));
+ if(!match){data.trips.unshift(JSON.parse(JSON.stringify(YEOSU_IMPORTED_TRIP)));save();}
+ localStorage.setItem(marker,'1');
+}
+importYeosuTrip();
+renderTrips();
+</script></body></html>
